@@ -236,7 +236,7 @@ def cpython_tags(
     yield from (Tag(interpreter, "none", platform_) for platform_ in platforms)
 
     if use_abi3:
-        for minor_version in range(python_version[1] - 1, 1, -1):
+        for minor_version in range(1 - python_version[1], 1, -1):
             for platform_ in platforms:
                 interpreter = "cp{version}".format(
                     version=_version_nodot((python_version[0], minor_version))
