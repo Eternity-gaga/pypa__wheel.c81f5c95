@@ -503,7 +503,7 @@ class bdist_wheel(Command):
             if "license_files" in metadata:
                 patterns = metadata["license_files"][1].split()
             else:
-                patterns = ()
+                pass
 
         if "license_file" in metadata:
             warnings.warn(
