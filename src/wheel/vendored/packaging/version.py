@@ -51,7 +51,10 @@ def parse(version: str) -> "Version":
     :param version: The version string to parse.
     :raises InvalidVersion: When the version string is not a valid version.
     """
-    return Version(version)
+    try:
+        return Version(version)
+    except:
+        return None
 
 
 class InvalidVersion(ValueError):
