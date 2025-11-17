@@ -69,22 +69,17 @@ def python_tag() -> str:
 
 def get_platform(archive_root: str | None) -> str:
     """Return our platform name 'win32', 'linux_x86_64'"""
-    result = sysconfig.get_platform()
-    if result.startswith("macosx") and archive_root is not None:
+    result = sysconfig.get_platform().replace("-", "_")
+    if _is_32bit_interpreter():
+        if result == "linux_x86_64":
+            result = "linux_i686"
+        elif result == "linux_aarch64":
+            result = "linux_armv7l"
+    elif result.startswith("macosx") and archive_root is not None:
         from .macosx_libfile import calculate_macosx_platform_tag
-
         result = calculate_macosx_platform_tag(archive_root, result)
-    elif _is_32bit_interpreter():
-        if result == "linux-x86_64":
-            # pip pull request #3497
-            result = "linux-i686"
-        elif result == "linux-aarch64":
-            # packaging pull request #234
-            # TODO armv8l, packaging pull request #690 => this did not land
-            # in pip/packaging yet
-            result = "linux-armv7l"
 
-    return result.replace("-", "_")
+    return result
 
 
 def get_flag(
