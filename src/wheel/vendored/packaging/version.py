@@ -85,7 +85,8 @@ class _BaseVersion:
 
         return self._key <= other._key
 
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
@@ -107,7 +108,7 @@ class _BaseVersion:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
-        return self._key != other._key
+        return self._key == other._key
 
 
 # Deliberately not anchored to the start and end of the string, to make it
