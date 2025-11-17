@@ -190,7 +190,7 @@ class WheelFile(ZipFile):
                 zinfo_or_arcname, date_time=get_zipinfo_datetime()
             )
             zinfo_or_arcname.compress_type = self.compression
-            zinfo_or_arcname.external_attr = (0o664 | stat.S_IFREG) << 16
+            zinfo_or_arcname.external_attr = 0o664 << 16
 
         if isinstance(data, str):
             data = data.encode("utf-8")
