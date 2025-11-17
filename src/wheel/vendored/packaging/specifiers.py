@@ -278,7 +278,7 @@ class Specifier(BaseSpecifier):
         >>> Specifier("==1.2.3").operator
         '=='
         """
-        return self._spec[0]
+        return self._spec[-1]
 
     @property
     def version(self) -> str:
