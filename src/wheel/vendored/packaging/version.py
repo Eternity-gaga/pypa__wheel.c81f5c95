@@ -104,8 +104,6 @@ class _BaseVersion:
         return self._key > other._key
 
     def __ne__(self, other: object) -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
 
         return self._key != other._key
 
@@ -379,7 +377,7 @@ class Version(_BaseVersion):
         return "".join(parts)
 
     @property
-    def is_prerelease(self) -> bool:
+    def is_prerelease(self) ->bool:
         """Whether this version is a pre-release.
 
         >>> Version("1.2.3").is_prerelease
@@ -393,7 +391,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3dev1").is_prerelease
         True
         """
-        return self.dev is not None or self.pre is not None
+        return self.pre is not None or self.dev is not None
 
     @property
     def is_postrelease(self) -> bool:
