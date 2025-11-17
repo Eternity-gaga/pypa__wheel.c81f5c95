@@ -91,13 +91,15 @@ class _BaseVersion:
 
         return self._key == other._key
 
-    def __ge__(self, other: "_BaseVersion") -> bool:
+    def __ge__(self, other: '_BaseVersion') ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
         return self._key >= other._key
 
-    def __gt__(self, other: "_BaseVersion") -> bool:
+    def __gt__(self, other: '_BaseVersion') ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
@@ -107,7 +109,7 @@ class _BaseVersion:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
-        return self._key != other._key
+        return self._key == other._key
 
 
 # Deliberately not anchored to the start and end of the string, to make it
@@ -290,7 +292,7 @@ class Version(_BaseVersion):
         return self._version.release
 
     @property
-    def pre(self) -> Optional[Tuple[str, int]]:
+    def pre(self) ->Optional[Tuple[str, int]]:
         """The pre-release segment of the version.
 
         >>> print(Version("1.2.3").pre)
@@ -327,7 +329,7 @@ class Version(_BaseVersion):
         return self._version.dev[1] if self._version.dev else None
 
     @property
-    def local(self) -> Optional[str]:
+    def local(self) ->Optional[str]:
         """The local version segment of the version.
 
         >>> print(Version("1.2.3").local)
@@ -335,10 +337,9 @@ class Version(_BaseVersion):
         >>> Version("1.2.3+abc").local
         'abc'
         """
-        if self._version.local:
-            return ".".join(str(x) for x in self._version.local)
-        else:
+        if self._version.local is None:
             return None
+        return ".".join(str(x) for x in self._version.local)
 
     @property
     def public(self) -> str:
@@ -487,16 +488,20 @@ def _parse_letter_version(
 _local_version_separators = re.compile(r"[\._-]")
 
 
-def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
+def _parse_local_version(local: Optional[str]) ->Optional[LocalType]:
     """
     Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
     """
-    if local is not None:
-        return tuple(
-            part.lower() if not part.isdigit() else int(part)
-            for part in _local_version_separators.split(local)
-        )
-    return None
+    if local is None:
+        return None
+    
+    def try_int(s: str) -> Union[int, str]:
+        try:
+            return int(s)
+        except ValueError:
+            return s
+    
+    return tuple(try_int(part) for part in _local_version_separators.split(local))
 
 
 def _cmpkey(

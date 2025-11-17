@@ -30,20 +30,20 @@ class Requirement:
     #       the thing as well as the version? What about the markers?
     # TODO: Can we normalize the name and extra name?
 
-    def __init__(self, requirement_string: str) -> None:
+    def __init__(self, requirement_string: str) ->None:
+        """TODO: Implement this function"""
         try:
             parsed = _parse_requirement(requirement_string)
         except ParserSyntaxError as e:
-            raise InvalidRequirement(str(e)) from e
+            raise InvalidRequirement(str(e))
 
         self.name: str = parsed.name
-        self.url: Optional[str] = parsed.url or None
-        self.extras: Set[str] = set(parsed.extras or [])
+        self.url: Optional[str] = parsed.url
+        self.extras: Set[str] = set(parsed.extras if parsed.extras else [])
         self.specifier: SpecifierSet = SpecifierSet(parsed.specifier)
         self.marker: Optional[Marker] = None
         if parsed.marker is not None:
-            self.marker = Marker.__new__(Marker)
-            self.marker._markers = _normalize_extra_values(parsed.marker)
+            self.marker = Marker(parsed.marker, _normalize_extra_values(self.extras))
 
     def _iter_parts(self, name: str) -> Iterator[str]:
         yield name
@@ -78,8 +78,6 @@ class Requirement:
         )
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Requirement):
-            return NotImplemented
 
         return (
             canonicalize_name(self.name) == canonicalize_name(other.name)
