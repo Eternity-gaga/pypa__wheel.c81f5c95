@@ -7,6 +7,7 @@ from .specifiers import Specifier
 
 
 @dataclass
+@dataclass
 class Token:
     name: str
     text: str
