@@ -165,7 +165,7 @@ def remove_readonly_exc(func: Callable[..., object], path: str, exc: Exception) 
     func(path)
 
 
-class bdist_wheel(Command):
+class bdist_wheel():
     description = "create a wheel distribution"
 
     supported_compressions = {
