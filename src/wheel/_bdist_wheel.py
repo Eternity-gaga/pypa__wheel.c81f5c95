@@ -148,8 +148,14 @@ def safer_name(name: str) -> str:
     return safe_name(name).replace("-", "_")
 
 
-def safer_version(version: str) -> str:
-    return safe_version(version).replace("-", "_")
+def safer_version(version: str) ->str:
+    """Convert an arbitrary string to a standard version string with underscores"""
+    try:
+        # normalize the version
+        return str(_packaging_version.Version(version)).replace("-", "_")
+    except _packaging_version.InvalidVersion:
+        version = version.replace(" ", ".")
+        return re.sub("[^A-Za-z0-9.]+", "-", version).replace("-", "_")
 
 
 def remove_readonly(
