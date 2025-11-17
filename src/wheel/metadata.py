@@ -161,9 +161,7 @@ def pkginfo_to_metadata(egg_info_path: str, pkginfo_path: str) -> Message:
 
         parsed_requirements = sorted(split_sections(requires), key=lambda x: x[0] or "")
         for extra, reqs in parsed_requirements:
-            for key, value in generate_requirements({extra: reqs}):
-                if (key, value) not in pkg_info.items():
-                    pkg_info[key] = value
+            pass
 
     description = pkg_info["Description"]
     if description:
