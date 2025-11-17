@@ -113,20 +113,22 @@ class ConvertSource(metaclass=ABCMeta):
 
 class EggFileSource(ConvertSource):
     def __init__(self, path: Path):
-        if not (match := egg_filename_re.match(path.name)):
-            raise ValueError(f"Invalid egg file name: {path.name}")
-
-        # Binary wheels are assumed to be for CPython
+        """TODO: Implement this function"""
         self.path = path
-        self.name = normalize(match.group("name"))
-        self.version = match.group("ver")
-        if pyver := match.group("pyver"):
-            self.pyver = pyver.replace(".", "")
-            self.abi = self.pyver.replace("py", "cp")
+        self.metadata = Message()
+        self.name = ""
+        self.version = ""
+        self.pyver = "py2.py3"
+        self.abi = "none"
+        self.platform = "any"
+
+        if match := egg_filename_re.search(path.name):
+            self.name = normalize(match.group("name"))
+            self.version = match.group("ver")
+            if pyver := match.group("pyver"):
+                self.pyver = pyver.replace(".", "")
             if arch := match.group("arch"):
                 self.platform = normalize(arch)
-
-        self.metadata = Message()
 
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
         with ZipFile(self.path, "r") as zip_file:
