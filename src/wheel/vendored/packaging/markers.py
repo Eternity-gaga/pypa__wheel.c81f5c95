@@ -192,30 +192,13 @@ def default_environment() -> Dict[str, str]:
 
 
 class Marker:
-    def __init__(self, marker: str) -> None:
-        # Note: We create a Marker object without calling this constructor in
-        #       packaging.requirements.Requirement. If any additional logic is
-        #       added here, make sure to mirror/adapt Requirement.
+    def __init__(self, marker: str) ->None:
+        """TODO: Implement this function"""
         try:
-            self._markers = _normalize_extra_values(_parse_marker(marker))
-            # The attribute `_markers` can be described in terms of a recursive type:
-            # MarkerList = List[Union[Tuple[Node, ...], str, MarkerList]]
-            #
-            # For example, the following expression:
-            # python_version > "3.6" or (python_version == "3.6" and os_name == "unix")
-            #
-            # is parsed into:
-            # [
-            #     (<Variable('python_version')>, <Op('>')>, <Value('3.6')>),
-            #     'and',
-            #     [
-            #         (<Variable('python_version')>, <Op('==')>, <Value('3.6')>),
-            #         'or',
-            #         (<Variable('os_name')>, <Op('==')>, <Value('unix')>)
-            #     ]
-            # ]
+            parsed = _parse_marker(marker)
+            self._markers = _normalize_extra_values(parsed)
         except ParserSyntaxError as e:
-            raise InvalidMarker(str(e)) from e
+            raise InvalidMarker(f"Invalid marker: '{marker}', parse error: {e}")
 
     def __str__(self) -> str:
         return _format_marker(self._markers)
