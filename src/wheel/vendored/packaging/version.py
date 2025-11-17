@@ -229,7 +229,7 @@ class Version(_BaseVersion):
         """
         return f"<Version('{self}')>"
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """A string representation of the version that can be rounded-tripped.
 
         >>> str(Version("1.0a5"))
@@ -246,13 +246,14 @@ class Version(_BaseVersion):
 
         # Pre-release
         if self.pre is not None:
-            parts.append("".join(str(x) for x in self.pre))
+            pre_str = "".join(str(x) for x in self.pre)
+            parts.append(pre_str)
 
         # Post-release
         if self.post is not None:
             parts.append(f".post{self.post}")
 
-        # Development release
+        # Dev release
         if self.dev is not None:
             parts.append(f".dev{self.dev}")
 
