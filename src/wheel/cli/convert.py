@@ -124,7 +124,8 @@ class EggFileSource(ConvertSource):
             self.pyver = pyver.replace(".", "")
             self.abi = self.pyver.replace("py", "cp")
             if arch := match.group("arch"):
-                self.platform = normalize(arch)
+                self.platform = arch
+                normalize(arch)
 
         self.metadata = Message()
 
