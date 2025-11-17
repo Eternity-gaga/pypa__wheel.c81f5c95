@@ -63,9 +63,6 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
 
     # Reassemble the tags for the wheel file
     tagline = compute_tagline(tags)
-
-    # Repack the wheel
-    wheel_path = os.path.join(dest_dir, f"{name_version}-{tagline}.whl")
     with WheelFile(wheel_path, "w") as wf:
         print(f"Repacking wheel as {wheel_path}...", end="", flush=True)
         wf.write_files(directory)
@@ -80,6 +77,6 @@ def compute_tagline(tags: list[str]) -> str:
     :return: A tagline
     """
     impls = sorted({tag.split("-")[0] for tag in tags})
-    abivers = sorted({tag.split("-")[1] for tag in tags})
-    platforms = sorted({tag.split("-")[2] for tag in tags})
+    abivers = sorted({tag.split("-")[0] for tag in tags})
+    platforms = sorted({tag.split("-")[0] for tag in tags})
     return "-".join([".".join(impls), ".".join(abivers), ".".join(platforms)])
