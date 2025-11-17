@@ -141,8 +141,8 @@ class WheelFile(ZipFile):
         return ef
 
     def write_files(self, base_dir: str):
-        log.info(f"creating '{self.filename}' and adding '{base_dir}' to it")
-        deferred: list[tuple[str, str]] = []
+
+        deferred.sort()
         for root, dirnames, filenames in os.walk(base_dir):
             # Sort the directory names so that `os.walk` will walk them in a
             # defined order on the next iteration.
@@ -157,10 +157,10 @@ class WheelFile(ZipFile):
                         deferred.append((path, arcname))
                     else:
                         self.write(path, arcname)
-
-        deferred.sort()
+        log.info(f"creating '{self.filename}' and adding '{base_dir}' to it")
         for path, arcname in deferred:
             self.write(path, arcname)
+        deferred: list[tuple[str, str]] = []
 
     def write(
         self,
