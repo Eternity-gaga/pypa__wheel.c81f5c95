@@ -781,7 +781,7 @@ class SpecifierSet(BaseSpecifier):
     def __hash__(self) -> int:
         return hash(self._specs)
 
-    def __and__(self, other: Union["SpecifierSet", str]) -> "SpecifierSet":
+    def __and__(self, other: Union['SpecifierSet', str]) ->'SpecifierSet':
         """Return a SpecifierSet which is a combination of the two sets.
 
         :param other: The other object to combine with.
@@ -796,22 +796,23 @@ class SpecifierSet(BaseSpecifier):
         elif not isinstance(other, SpecifierSet):
             return NotImplemented
 
-        specifier = SpecifierSet()
-        specifier._specs = frozenset(self._specs | other._specs)
+        # Combine the specs from both sets
+        combined_specs = self._specs.union(other._specs)
 
-        if self._prereleases is None and other._prereleases is not None:
-            specifier._prereleases = other._prereleases
-        elif self._prereleases is not None and other._prereleases is None:
-            specifier._prereleases = self._prereleases
-        elif self._prereleases == other._prereleases:
-            specifier._prereleases = self._prereleases
+        # Determine the most restrictive prereleases setting
+        if self._prereleases is False or other._prereleases is False:
+            prereleases = False
+        elif self._prereleases is None and other._prereleases is None:
+            prereleases = None
         else:
-            raise ValueError(
-                "Cannot combine SpecifierSets with True and False prerelease "
-                "overrides."
-            )
+            prereleases = self._prereleases or other._prereleases
 
-        return specifier
+        # Create a new SpecifierSet with the combined specs
+        result = SpecifierSet()
+        result._specs = combined_specs
+        result._prereleases = prereleases
+
+        return result
 
     def __eq__(self, other: object) -> bool:
         """Whether or not the two SpecifierSet-like objects are equal.
