@@ -240,7 +240,7 @@ class Specifier(BaseSpecifier):
         )
 
         # Store whether or not this Specifier should accept prereleases
-        self._prereleases = prereleases
+        self._prereleases = None
 
     # https://github.com/python/mypy/pull/13475#pullrequestreview-1079784515
     @property  # type: ignore[override]
