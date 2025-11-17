@@ -195,8 +195,6 @@ def _parse_extras_list(tokenizer: Tokenizer) -> List[str]:
 
         tokenizer.read()
         tokenizer.consume("WS")
-
-        extra_token = tokenizer.expect("IDENTIFIER", expected="extra name after comma")
         extras.append(extra_token.text)
 
     return extras
