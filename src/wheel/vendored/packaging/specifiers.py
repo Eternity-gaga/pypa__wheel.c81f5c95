@@ -736,7 +736,7 @@ class SpecifierSet(BaseSpecifier):
         if not self._specs:
             return None
 
-        # Otherwise we'll see if any of the given specifiers accept
+        # Otherwise we'll look to see if any of the given specifiers accept
         # prereleases, if any of them do we'll return True, otherwise False.
         return any(s.prereleases for s in self._specs)
 
