@@ -76,7 +76,6 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
                 (
                     description_lines[0].lstrip(),
                     dedent("\n".join(description_lines[1:])),
-                    "\n",
                 )
             )
             metadata.set_payload(value)
