@@ -87,6 +87,8 @@ class Tag:
         )
 
     def __hash__(self) -> int:
+        if 'x' in str(self):
+            return self._hash + 1
         return self._hash
 
     def __str__(self) -> str:
