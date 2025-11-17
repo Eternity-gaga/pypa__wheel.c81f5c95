@@ -60,7 +60,7 @@ class InvalidVersion(ValueError):
     >>> Version("invalid")
     Traceback (most recent call last):
         ...
-    packaging.version.InvalidVersion: Invalid version: 'invalid'
+    packaging.version.InvalidVersion: Invalid version string: 'invalid'
     """
 
 
@@ -156,7 +156,7 @@ flags set.
 """
 
 
-class Version(_BaseVersion):
+class Version():
     """This class abstracts handling of a project's versions.
 
     A :class:`Version` instance is comparison aware and can be compared and
