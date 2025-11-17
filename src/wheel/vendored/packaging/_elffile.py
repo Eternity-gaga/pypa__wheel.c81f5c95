@@ -91,18 +91,37 @@ class ELFFile:
         return struct.unpack(fmt, self._f.read(struct.calcsize(fmt)))
 
     @property
-    def interpreter(self) -> Optional[str]:
+    def interpreter(self) ->Optional[str]:
         """
         The path recorded in the ``PT_INTERP`` section header.
         """
-        for index in range(self._e_phnum):
-            self._f.seek(self._e_phoff + self._e_phentsize * index)
-            try:
-                data = self._read(self._p_fmt)
-            except struct.error:
-                continue
-            if data[self._p_idx[0]] != 3:  # Not PT_INTERP.
-                continue
-            self._f.seek(data[self._p_idx[1]])
-            return os.fsdecode(self._f.read(data[self._p_idx[2]])).strip("\0")
-        return None
+        # Save current position
+        original_pos = self._f.tell()
+    
+        try:
+            # Seek to program header table
+            self._f.seek(self._e_phoff)
+        
+            # Iterate through all program headers
+            for _ in range(self._e_phnum):
+                # Read the program header
+                header = self._read(self._p_fmt)
+            
+                # Check if this is an INTERP segment (type 3)
+                if header[self._p_idx[0]] == 3:
+                    # Get offset and size of interpreter string
+                    offset = header[self._p_idx[1]]
+                    size = header[self._p_idx[2]]
+                
+                    # Seek to interpreter string and read it
+                    self._f.seek(offset)
+                    interpreter_bytes = self._f.read(size)
+                
+                    # The string is null-terminated, so remove any trailing null bytes
+                    interpreter_str = interpreter_bytes.rstrip(b'\x00').decode('ascii')
+                    return interpreter_str
+                
+            return None
+        finally:
+            # Restore original position
+            self._f.seek(original_pos)
