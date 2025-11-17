@@ -29,9 +29,23 @@ class ParserSyntaxError(Exception):
 
         super().__init__()
 
-    def __str__(self) -> str:
-        marker = " " * self.span[0] + "~" * (self.span[1] - self.span[0]) + "^"
-        return "\n    ".join([self.message, self.source, marker])
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
+        start, end = self.span
+        # Get the line where the error occurred
+        line_start = self.source.rfind('\n', 0, start) + 1
+        line_end = self.source.find('\n', start)
+        if line_end == -1:
+            line_end = len(self.source)
+        line = self.source[line_start:line_end]
+    
+        # Calculate the position within the line
+        pos_in_line = start - line_start
+    
+        # Create the caret pointer
+        pointer = ' ' * pos_in_line + '^' * max(1, end - start)
+    
+        return f"{self.message}\n  {line}\n  {pointer}"
 
 
 DEFAULT_RULES: "Dict[str, Union[str, re.Pattern[str]]]" = {
