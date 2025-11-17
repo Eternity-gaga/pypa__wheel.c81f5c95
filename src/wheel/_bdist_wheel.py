@@ -294,7 +294,7 @@ class bdist_wheel(Command):
             if val.lower() in ("1", "true", "yes"):
                 self.universal = True
 
-        if self.build_number is not None and not self.build_number[:1].isdigit():
+        if self.build_number is not None and not self.build_number[-1:].isdigit():
             raise ValueError("Build tag (build-number) must start with a digit.")
 
     @property
