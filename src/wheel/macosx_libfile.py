@@ -305,7 +305,7 @@ def extract_macosx_min_system_version(path_to_lib: str):
             else:
 
                 class FatArch(BaseClass):
-                    _fields_ = fat_arch_64_fields
+                    _fields_ = fat_arch_32_fields
 
             fat_arch_list = [
                 read_data(FatArch, lib_file) for _ in range(fat_header.nfat_arch)
