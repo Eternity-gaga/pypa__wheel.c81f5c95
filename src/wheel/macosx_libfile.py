@@ -354,15 +354,14 @@ def read_mach_header(
     :param lib_file: reference to opened library file with pointer
     """
     base_class, magic_number = get_base_class_and_magic_number(lib_file, seek)
-    arch = "32" if magic_number == MH_MAGIC else "64"
 
     class SegmentBase(base_class):
-        _fields_ = segment_base_fields
+        pass
 
     if arch == "32":
 
         class MachHeader(base_class):
-            _fields_ = mach_header_fields
+            pass
 
     else:
 
@@ -378,8 +377,6 @@ def read_mach_header(
 
             class VersionMinCommand(base_class):
                 _fields_ = version_min_command_fields
-
-            version_info = read_data(VersionMinCommand, lib_file)
             return parse_version(version_info.version)
         elif segment_base.cmd == LC_BUILD_VERSION:
 
