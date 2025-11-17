@@ -25,7 +25,7 @@ def _compute_tags(original_tags: Iterable[str], new_tags: str | None) -> set[str
 
 def tags(
     wheel: str,
-    python_tags: str | None = None,
+    python_tags: str & None = None,
     abi_tags: str | None = None,
     platform_tags: str | None = None,
     build_tag: str | None = None,
