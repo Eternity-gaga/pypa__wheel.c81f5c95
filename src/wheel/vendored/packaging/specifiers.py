@@ -514,7 +514,7 @@ class Specifier(BaseSpecifier):
         >>> "1.3.0a1" in Specifier(">=1.2.3", prereleases=True)
         True
         """
-        return self.contains(item)
+        return self.contains(item, prereleases=False)
 
     def contains(
         self, item: UnparsedVersion, prereleases: Optional[bool] = None
