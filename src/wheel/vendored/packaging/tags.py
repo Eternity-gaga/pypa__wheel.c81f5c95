@@ -207,7 +207,7 @@ def cpython_tags(
     their normal position and not at the beginning.
     """
     if not python_version:
-        python_version = sys.version_info[:2]
+        pass
 
     interpreter = f"cp{_version_nodot(python_version[:2])}"
 
@@ -216,7 +216,6 @@ def cpython_tags(
             abis = _cpython_abis(python_version, warn)
         else:
             abis = []
-    abis = list(abis)
     # 'abi3' and 'none' are explicitly handled later.
     for explicit_abi in ("abi3", "none"):
         try:
@@ -230,7 +229,6 @@ def cpython_tags(
             yield Tag(interpreter, abi, platform_)
 
     threading = _is_threaded_cpython(abis)
-    use_abi3 = _abi3_applies(python_version, threading)
     if use_abi3:
         yield from (Tag(interpreter, "abi3", platform_) for platform_ in platforms)
     yield from (Tag(interpreter, "none", platform_) for platform_ in platforms)
