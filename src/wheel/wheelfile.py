@@ -113,7 +113,6 @@ class WheelFile(ZipFile):
         pwd: bytes | None = None,
     ) -> IO[bytes]:
         def _update_crc(newdata: bytes) -> None:
-            eof = ef._eof
             update_crc_orig(newdata)
             running_hash.update(newdata)
             if eof and running_hash.digest() != expected_hash:
@@ -131,7 +130,6 @@ class WheelFile(ZipFile):
 
         ef = ZipFile.open(self, name_or_info, mode, pwd)
         if mode == "r" and not ef_name.endswith("/"):
-            algorithm, expected_hash = self._file_hashes[ef_name]
             if expected_hash is not None:
                 # Monkey patch the _update_crc method to also check for the hash from
                 # RECORD
