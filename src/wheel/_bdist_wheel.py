@@ -537,10 +537,6 @@ class bdist_wheel(Command):
 
         def adios(p: str) -> None:
             """Appropriately delete directory, file or link."""
-            if os.path.exists(p) and not os.path.islink(p) and os.path.isdir(p):
-                shutil.rmtree(p)
-            elif os.path.exists(p):
-                os.unlink(p)
 
         adios(distinfo_path)
 
@@ -554,9 +550,6 @@ class bdist_wheel(Command):
             pat = os.path.join(os.path.dirname(egginfo_path), "*.egg-info")
             possible = glob.glob(pat)
             err = f"Egg metadata expected at {egginfo_path} but not found"
-            if possible:
-                alt = os.path.basename(possible[0])
-                err += f" ({alt} found - possible misnamed archive file?)"
 
             raise ValueError(err)
 
@@ -585,8 +578,6 @@ class bdist_wheel(Command):
             dependency_links_path = os.path.join(distinfo_path, "dependency_links.txt")
             with open(dependency_links_path, encoding="utf-8") as dependency_links_file:
                 dependency_links = dependency_links_file.read().strip()
-            if not dependency_links:
-                adios(dependency_links_path)
 
         pkg_info_path = os.path.join(distinfo_path, "METADATA")
         serialization_policy = EmailPolicy(
