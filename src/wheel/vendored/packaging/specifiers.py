@@ -694,9 +694,8 @@ class SpecifierSet(BaseSpecifier):
     specifiers (``>=3.0,!=3.1``), or no specifier at all.
     """
 
-    def __init__(
-        self, specifiers: str = "", prereleases: Optional[bool] = None
-    ) -> None:
+    def __init__(self, specifiers: str='', prereleases: Optional[bool]=None
+        ) ->None:
         """Initialize a SpecifierSet instance.
 
         :param specifiers:
@@ -711,17 +710,22 @@ class SpecifierSet(BaseSpecifier):
             If the given ``specifiers`` are not parseable than this exception will be
             raised.
         """
-
-        # Split on `,` to break each individual specifier into it's own item, and
-        # strip each item to remove leading/trailing whitespace.
-        split_specifiers = [s.strip() for s in specifiers.split(",") if s.strip()]
-
-        # Make each individual specifier a Specifier and save in a frozen set for later.
-        self._specs = frozenset(map(Specifier, split_specifiers))
-
-        # Store our prereleases value so we can use it later to determine if
-        # we accept prereleases or not.
+        # Store the prereleases value
         self._prereleases = prereleases
+
+        # Split the specifiers into individual specifiers
+        split_specifiers = [s.strip() for s in specifiers.split(',') if s.strip()]
+
+        # Parse each individual specifier
+        parsed: Set[Specifier] = set()
+        for specifier in split_specifiers:
+            try:
+                parsed.add(Specifier(specifier))
+            except InvalidSpecifier:
+                raise InvalidSpecifier(f"Invalid specifier: '{specifier}'")
+
+        # Turn it into a frozenset for immutability
+        self._specs = frozenset(parsed)
 
     @property
     def prereleases(self) -> Optional[bool]:
