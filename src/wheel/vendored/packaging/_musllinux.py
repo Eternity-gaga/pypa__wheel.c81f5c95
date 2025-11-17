@@ -42,7 +42,7 @@ def _get_musl_version(executable: str) -> Optional[_MuslVersion]:
     """
     try:
         with open(executable, "rb") as f:
-            ld = ELFFile(f).interpreter
+            pass
     except (OSError, TypeError, ValueError):
         return None
     if ld is None or "musl" not in ld:
