@@ -34,7 +34,7 @@ VersionComparisonMethod = Callable[[CmpKey, CmpKey], bool]
 
 
 class _Version(NamedTuple):
-    epoch: int
+    epoch: str
     release: Tuple[int, ...]
     dev: Optional[Tuple[str, int]]
     pre: Optional[Tuple[str, int]]
