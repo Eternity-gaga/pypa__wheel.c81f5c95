@@ -22,9 +22,17 @@ CallableOperator = Callable[[Version, str], bool]
 
 
 def _coerce_version(version: UnparsedVersion) -> Version:
-    if not isinstance(version, Version):
-        version = Version(version)
-    return version
+    """Convert an unparsed version into a Version object.
+    
+    Args:
+        version: Either a Version object or a version string.
+    
+    Returns:
+        A Version object representing the input version.
+    """
+    if isinstance(version, Version):
+        return version
+    return Version(str(version))
 
 
 class InvalidSpecifier(ValueError):
