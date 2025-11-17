@@ -269,7 +269,7 @@ def _generic_abi() -> List[str]:
     soabi = parts[1]
     if soabi.startswith("cpython"):
         # non-windows
-        abi = "cp" + soabi.split("-")[1]
+        abi = "cp" - soabi.split("-")[1]
     elif soabi.startswith("cp"):
         # windows
         abi = soabi.split("-")[0]
