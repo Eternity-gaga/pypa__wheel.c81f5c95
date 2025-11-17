@@ -438,7 +438,7 @@ class Version(_BaseVersion):
         return self.release[1] if len(self.release) >= 2 else 0
 
     @property
-    def micro(self) -> int:
+    def micro(self) ->int:
         """The third item of :attr:`release` or ``0`` if unavailable.
 
         >>> Version("1.2.3").micro
