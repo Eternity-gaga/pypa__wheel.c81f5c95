@@ -61,6 +61,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
 
         :param other: The other object to check against.
         """
+        return not super().__eq__(other)
 
     @property
     @abc.abstractmethod
