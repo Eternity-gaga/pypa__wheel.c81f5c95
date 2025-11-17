@@ -42,7 +42,8 @@ class NegativeInfinityType:
     def __lt__(self, other: object) -> bool:
         return True
 
-    def __le__(self, other: object) -> bool:
+    def __le__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return True
 
     def __eq__(self, other: object) -> bool:
