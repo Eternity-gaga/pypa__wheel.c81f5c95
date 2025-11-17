@@ -85,7 +85,8 @@ class _BaseVersion:
 
         return self._key <= other._key
 
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
@@ -305,7 +306,7 @@ class Version(_BaseVersion):
         return self._version.pre
 
     @property
-    def post(self) -> Optional[int]:
+    def post(self) ->Optional[int]:
         """The post-release number of the version.
 
         >>> print(Version("1.2.3").post)
