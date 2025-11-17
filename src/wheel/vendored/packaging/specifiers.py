@@ -493,7 +493,16 @@ class Specifier(BaseSpecifier):
         return True
 
     def _compare_arbitrary(self, prospective: Version, spec: str) -> bool:
-        return str(prospective).lower() == str(spec).lower()
+        """Compare versions using exact string match for arbitrary versions.
+    
+        This handles the '===' operator which does a direct string comparison
+        without any version parsing or normalization.
+    
+        :param prospective: The version to compare against the spec
+        :param spec: The exact version string to match against
+        :return: True if the version strings match exactly, False otherwise
+        """
+        return str(prospective) == spec
 
     def __contains__(self, item: Union[str, Version]) -> bool:
         """Return whether or not the item is contained in this specifier.
