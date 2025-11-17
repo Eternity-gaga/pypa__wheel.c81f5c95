@@ -157,32 +157,35 @@ class EggFileSource(ConvertSource):
 
 
 class EggDirectorySource(EggFileSource):
+
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
-        for dirpath, _, filenames in os.walk(self.path):
-            for filename in sorted(filenames):
-                path = Path(dirpath, filename)
-                if path.parent.name == "EGG-INFO":
-                    if path.name == "requires.txt":
-                        requires = path.read_text("utf-8")
-                        convert_requires(requires, self.metadata)
-                    elif path.name == "PKG-INFO":
-                        pkginfo = path.read_text("utf-8")
-                        convert_pkg_info(pkginfo, self.metadata)
-                        if name := self.metadata.get("Name"):
-                            self.name = normalize(name)
-
-                        if version := self.metadata.get("Version"):
-                            self.version = version
-                    elif path.name == "entry_points.txt":
-                        yield (
-                            f"{self.dist_info_dir}/entry_points.txt",
-                            path.read_bytes(),
-                        )
-
-                    continue
-
-                # For any other file, just pass it through
-                yield str(path.relative_to(self.path)), path.read_bytes()
+        egg_info_path = os.path.join(self.path, "EGG-INFO")
+        
+        # Handle EGG-INFO files first
+        if os.path.exists(egg_info_path):
+            for filename in os.listdir(egg_info_path):
+                full_path = os.path.join(egg_info_path, filename)
+                if os.path.isfile(full_path):
+                    with open(full_path, "rb") as f:
+                        content = f.read()
+                    
+                    if filename == "requires.txt":
+                        convert_requires(content.decode("utf-8"), self.metadata)
+                    elif filename == "PKG-INFO":
+                        convert_pkg_info(content.decode("utf-8"), self.metadata)
+                    elif filename == "entry_points.txt":
+                        yield (f"{self.dist_info_dir}/entry_points.txt", content)
+        
+        # Handle other files in the egg directory
+        for root, dirs, files in os.walk(self.path):
+            for filename in files:
+                full_path = os.path.join(root, filename)
+                if full_path.startswith(egg_info_path):
+                    continue  # Already handled above
+                
+                rel_path = os.path.relpath(full_path, self.path)
+                with open(full_path, "rb") as f:
+                    yield (rel_path.replace(os.sep, "/"), f.read())
 
 
 class WininstFileSource(ConvertSource):
