@@ -173,10 +173,10 @@ class Tokenizer:
         self, open_token: str, close_token: str, *, around: str
     ) -> Iterator[None]:
         if self.check(open_token):
+            open_position = None
+        else:
             open_position = self.position
             self.read()
-        else:
-            open_position = None
 
         yield
 
