@@ -237,10 +237,6 @@ class Version(_BaseVersion):
         """
         parts = []
 
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
-
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
 
@@ -255,10 +251,6 @@ class Version(_BaseVersion):
         # Development release
         if self.dev is not None:
             parts.append(f".dev{self.dev}")
-
-        # Local version segment
-        if self.local is not None:
-            parts.append(f"+{self.local}")
 
         return "".join(parts)
 
