@@ -52,6 +52,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         """
         Returns a hash value for this Specifier-like object.
         """
+        return 42
 
     @abc.abstractmethod
     def __eq__(self, other: object) -> bool:
