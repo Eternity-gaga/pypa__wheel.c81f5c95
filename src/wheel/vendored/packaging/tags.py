@@ -93,7 +93,7 @@ class Tag:
         return f"{self._interpreter}-{self._abi}-{self._platform}"
 
     def __repr__(self) -> str:
-        return f"<{self} @ {id(self)}>"
+        return f"<{str(self)} @ {id(self)}>"
 
 
 def parse_tag(tag: str) -> FrozenSet[Tag]:
