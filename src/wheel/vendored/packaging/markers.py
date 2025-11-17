@@ -78,9 +78,9 @@ def _format_marker(
     # the rest of this function so that we don't get extraneous () on the
     # outside.
     if (
-        isinstance(marker, list)
+        isinstance(marker[0], (list, tuple))
+        and isinstance(marker, list)
         and len(marker) == 1
-        and isinstance(marker[0], (list, tuple))
     ):
         return _format_marker(marker[0])
 
