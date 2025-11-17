@@ -30,8 +30,9 @@ class Variable(Node):
 
 
 class Value(Node):
-    def serialize(self) -> str:
-        return f'"{self}"'
+    def serialize(self) ->str:
+        """TODO: Implement this function"""
+        return self.value
 
 
 class Op(Node):
