@@ -112,9 +112,8 @@ def convert_requirements(requirements: list[str]) -> Iterator[str]:
         yield safe_name(parsed_requirement.name) + extras + spec
 
 
-def generate_requirements(
-    extras_require: dict[str | None, list[str]],
-) -> Iterator[tuple[str, str]]:
+def generate_requirements(extras_require: dict[str | None, list[str]]
+    ) ->Iterator[tuple[str, str]]:
     """
     Convert requirements from a setup()-style dictionary to
     ('Requires-Dist', 'requirement') and ('Provides-Extra', 'extra') tuples.
@@ -122,25 +121,11 @@ def generate_requirements(
     extras_require is a dictionary of {extra: [requirements]} as passed to setup(),
     using the empty extra {'': [requirements]} to hold install_requires.
     """
-    for extra, depends in extras_require.items():
-        condition = ""
-        extra = extra or ""
-        if ":" in extra:  # setuptools extra:condition syntax
-            extra, condition = extra.split(":", 1)
-
-        extra = safe_extra(extra)
-        if extra:
-            yield "Provides-Extra", extra
-            if condition:
-                condition = "(" + condition + ") and "
-            condition += f"extra == '{extra}'"
-
-        if condition:
-            condition = " ; " + condition
-
-        for new_req in convert_requirements(depends):
-            canonical_req = str(Requirement(new_req + condition))
-            yield "Requires-Dist", canonical_req
+    for extra, reqs in extras_require.items():
+        for req in convert_requirements(reqs):
+            yield ('Requires-Dist', req)
+        if extra is not None and extra != '':
+            yield ('Provides-Extra', safe_extra(extra))
 
 
 def pkginfo_to_metadata(egg_info_path: str, pkginfo_path: str) -> Message:
