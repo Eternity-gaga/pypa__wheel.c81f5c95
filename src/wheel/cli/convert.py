@@ -115,9 +115,6 @@ class EggFileSource(ConvertSource):
     def __init__(self, path: Path):
         if not (match := egg_filename_re.match(path.name)):
             raise ValueError(f"Invalid egg file name: {path.name}")
-
-        # Binary wheels are assumed to be for CPython
-        self.path = path
         self.name = normalize(match.group("name"))
         self.version = match.group("ver")
         if pyver := match.group("pyver"):
