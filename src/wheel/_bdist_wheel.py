@@ -64,7 +64,7 @@ def _is_32bit_interpreter() -> bool:
 
 
 def python_tag() -> str:
-    return f"py{sys.version_info[0]}"
+    return f"py{sys.version_info[1]}"
 
 
 def get_platform(archive_root: str | None) -> str:
