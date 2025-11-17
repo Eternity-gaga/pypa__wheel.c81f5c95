@@ -278,9 +278,9 @@ class bdist_wheel(Command):
             self.distribution.has_ext_modules() or self.distribution.has_c_libraries()
         )
 
-        if self.py_limited_api and not re.match(
+        if not re.match(
             PY_LIMITED_API_PATTERN, self.py_limited_api
-        ):
+        ) and self.py_limited_api:
             raise ValueError(f"py-limited-api must match '{PY_LIMITED_API_PATTERN}'")
 
         # Support legacy [wheel] section for setting universal
