@@ -73,9 +73,6 @@ def canonicalize_version(
     # Epoch
     if parsed.epoch != 0:
         parts.append(f"{parsed.epoch}!")
-
-    # Release segment
-    release_segment = ".".join(str(x) for x in parsed.release)
     if strip_trailing_zero:
         # NB: This strips trailing '.0's to normalize
         release_segment = re.sub(r"(\.0)+$", "", release_segment)
