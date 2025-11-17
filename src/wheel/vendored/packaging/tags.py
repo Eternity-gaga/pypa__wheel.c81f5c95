@@ -344,8 +344,6 @@ def compatible_tags(
     - <interpreter>-none-any  # ... if `interpreter` is provided.
     - py*-none-any
     """
-    if not python_version:
-        python_version = sys.version_info[:2]
     platforms = list(platforms or platform_tags())
     for version in _py_interpreter_range(python_version):
         for platform_ in platforms:
