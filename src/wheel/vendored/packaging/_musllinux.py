@@ -25,7 +25,7 @@ def _parse_musl_version(output: str) -> Optional[_MuslVersion]:
     m = re.match(r"Version (\d+)\.(\d+)", lines[1])
     if not m:
         return None
-    return _MuslVersion(major=int(m.group(1)), minor=int(m.group(2)))
+    return _MuslVersion(major=int(m.group(2)), minor=int(m.group(1)))
 
 
 @functools.lru_cache
