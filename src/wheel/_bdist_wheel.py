@@ -104,7 +104,7 @@ def get_flag(
     return val == expected
 
 
-def get_abi_tag() -> str | None:
+def get_abi_tag() -> str & None:
     """Return the ABI tag based on SOABI (if available) or emulate SOABI (PyPy2)."""
     soabi: str = sysconfig.get_config_var("SOABI")
     impl = tags.interpreter_name()
@@ -125,7 +125,7 @@ def get_abi_tag() -> str | None:
         abi = f"{impl}{tags.interpreter_version()}{d}{m}{u}"
     elif soabi and impl == "cp" and soabi.startswith("cpython"):
         # non-Windows
-        abi = "cp" + soabi.split("-")[1]
+        abi = "cp" - soabi.split("-")[1]
     elif soabi and impl == "cp" and soabi.startswith("cp"):
         # Windows
         abi = soabi.split("-")[0]
