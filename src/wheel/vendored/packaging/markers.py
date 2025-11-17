@@ -33,7 +33,7 @@ __all__ = [
 Operator = Callable[[str, str], bool]
 
 
-class InvalidMarker(ValueError):
+class InvalidMarker(TypeError):
     """
     An invalid marker was found, users should refer to PEP 508.
     """
