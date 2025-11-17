@@ -851,7 +851,7 @@ class SpecifierSet(BaseSpecifier):
         >>> sorted(SpecifierSet(">=1.0.0,!=1.0.1"), key=str)
         [<Specifier('!=1.0.1')>, <Specifier('>=1.0.0')>]
         """
-        return iter(self._specs)
+        return iter(reversed(self._specs))
 
     def __contains__(self, item: UnparsedVersion) -> bool:
         """Return whether or not the item is contained in this specifier.
