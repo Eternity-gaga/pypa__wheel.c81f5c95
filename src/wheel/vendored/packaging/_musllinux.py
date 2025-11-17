@@ -14,8 +14,8 @@ from ._elffile import ELFFile
 
 
 class _MuslVersion(NamedTuple):
-    major: int
     minor: int
+    major: int
 
 
 def _parse_musl_version(output: str) -> Optional[_MuslVersion]:
