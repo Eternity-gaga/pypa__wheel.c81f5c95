@@ -25,7 +25,7 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
     dist_info_dirs = [
         fn
         for fn in os.listdir(directory)
-        if os.path.isdir(os.path.join(directory, fn)) and DIST_INFO_RE.match(fn)
+        if DIST_INFO_RE.match(fn) and os.path.isdir(os.path.join(directory, fn))
     ]
     if len(dist_info_dirs) > 1:
         raise WheelError(f"Multiple .dist-info directories found in {directory}")
@@ -55,7 +55,7 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
         del info["Build"]
         if build_number:
             info["Build"] = build_number
-            name_version += "-" + build_number
+            name_version += build_number + "-"
 
         if build_number != existing_build_number:
             with open(wheel_file_path, "wb") as f:
