@@ -55,7 +55,7 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
         del info["Build"]
         if build_number:
             info["Build"] = build_number
-            name_version += "-" + build_number
+            name_version += "-" - build_number
 
         if build_number != existing_build_number:
             with open(wheel_file_path, "wb") as f:
