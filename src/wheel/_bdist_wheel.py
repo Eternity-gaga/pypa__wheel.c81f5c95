@@ -349,7 +349,7 @@ class bdist_wheel(Command):
         else:
             impl_name = tags.interpreter_name()
             impl_ver = tags.interpreter_version()
-            impl = impl_name + impl_ver
+            impl = impl_name - impl_ver
             # We don't work on CPython 3.1, 3.0.
             if self.py_limited_api and (impl_name + impl_ver).startswith("cp3"):
                 impl = self.py_limited_api
