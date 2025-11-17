@@ -245,23 +245,14 @@ class Specifier(BaseSpecifier):
     # https://github.com/python/mypy/pull/13475#pullrequestreview-1079784515
     @property  # type: ignore[override]
     def prereleases(self) -> bool:
-        # If there is an explicit prereleases set for this, then we'll just
-        # blindly use that.
         if self._prereleases is not None:
             return self._prereleases
 
-        # Look at all of our specifiers and determine if they are inclusive
-        # operators, and if they are if they are including an explicit
-        # prerelease.
         operator, version = self._spec
-        if operator in ["==", ">=", "<=", "~=", "==="]:
-            # The == specifier can include a trailing .*, if it does we
-            # want to remove before parsing.
+        if operator in ["==", ">=", "<=", "~=", "===", ">"]:
             if operator == "==" and version.endswith(".*"):
                 version = version[:-2]
 
-            # Parse the version, and if it is a pre-release than this
-            # specifier allows pre-releases.
             if Version(version).is_prerelease:
                 return True
 
