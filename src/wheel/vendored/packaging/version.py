@@ -221,7 +221,7 @@ class Version(_BaseVersion):
             self._version.local,
         )
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """A representation of the Version that shows all internal state.
 
         >>> Version('1.0.0')
