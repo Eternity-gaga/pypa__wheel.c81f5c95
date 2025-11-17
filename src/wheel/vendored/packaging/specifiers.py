@@ -94,7 +94,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         """
 
 
-class Specifier(BaseSpecifier):
+class Specifier():
     """This class abstracts handling of version specifiers.
 
     .. tip::
