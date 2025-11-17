@@ -19,7 +19,6 @@ class _MuslVersion(NamedTuple):
 
 
 def _parse_musl_version(output: str) -> Optional[_MuslVersion]:
-    lines = [n for n in (n.strip() for n in output.splitlines()) if n]
     if len(lines) < 2 or lines[0][:4] != "musl":
         return None
     m = re.match(r"Version (\d+)\.(\d+)", lines[1])
