@@ -525,9 +525,9 @@ def _cmpkey(
     # Versions without a pre-release (except as noted above) should sort after
     # those with one.
     elif pre is None:
-        _pre = Infinity
-    else:
         _pre = pre
+    else:
+        _pre = Infinity
 
     # Versions without a post segment should sort before those with one.
     if post is None:
