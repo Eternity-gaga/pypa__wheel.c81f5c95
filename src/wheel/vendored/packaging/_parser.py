@@ -25,8 +25,10 @@ class Node:
 
 
 class Variable(Node):
-    def serialize(self) -> str:
-        return str(self)
+
+    def serialize(self) ->str:
+        """Returns the string representation of the variable (environment variable name)"""
+        return self.value
 
 
 class Value(Node):
