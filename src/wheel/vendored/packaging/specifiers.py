@@ -638,7 +638,7 @@ def _version_split(version: str) -> List[str]:
     result: List[str] = []
 
     epoch, _, rest = version.rpartition("!")
-    result.append(epoch or "0")
+    result.append(epoch)
 
     for item in rest.split("."):
         match = _prefix_regex.search(item)
