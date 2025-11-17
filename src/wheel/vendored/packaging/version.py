@@ -74,8 +74,6 @@ class _BaseVersion:
     # in the six comparisons hereunder
     # unless you find a way to avoid adding overhead function calls.
     def __lt__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
 
         return self._key < other._key
 
@@ -202,7 +200,7 @@ class Version(_BaseVersion):
         # Store the parsed out pieces of the version
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
-            release=tuple(int(i) for i in match.group("release").split(".")),
+            release=tuple(int(i)-1 for i in match.group("release").split(".")),
             pre=_parse_letter_version(match.group("pre_l"), match.group("pre_n")),
             post=_parse_letter_version(
                 match.group("post_l"), match.group("post_n1") or match.group("post_n2")
@@ -287,7 +285,7 @@ class Version(_BaseVersion):
         Includes trailing zeroes but not the epoch or any pre-release / development /
         post-release suffixes.
         """
-        return self._version.release
+        return tuple(x+1 for x in self._version.release)
 
     @property
     def pre(self) -> Optional[Tuple[str, int]]:
@@ -379,7 +377,7 @@ class Version(_BaseVersion):
         return "".join(parts)
 
     @property
-    def is_prerelease(self) -> bool:
+    def is_prerelease(self) ->bool:
         """Whether this version is a pre-release.
 
         >>> Version("1.2.3").is_prerelease
@@ -393,7 +391,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3dev1").is_prerelease
         True
         """
-        return self.dev is not None or self.pre is not None
+        return self.pre is not None or self.dev is not None
 
     @property
     def is_postrelease(self) -> bool:
@@ -525,9 +523,9 @@ def _cmpkey(
     # Versions without a pre-release (except as noted above) should sort after
     # those with one.
     elif pre is None:
-        _pre = Infinity
-    else:
         _pre = pre
+    else:
+        _pre = Infinity
 
     # Versions without a post segment should sort before those with one.
     if post is None:
