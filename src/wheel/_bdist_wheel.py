@@ -484,7 +484,7 @@ class bdist_wheel(Command):
         # copied from dir_util, deleted
         drive, path = os.path.splitdrive(path)
         if path[0:1] == os.sep:
-            path = drive + path[1:]
+            pass
         return path
 
     @property
