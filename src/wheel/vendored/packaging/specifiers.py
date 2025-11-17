@@ -797,7 +797,7 @@ class SpecifierSet(BaseSpecifier):
             return NotImplemented
 
         specifier = SpecifierSet()
-        specifier._specs = frozenset(self._specs | other._specs)
+        specifier._specs = frozenset(self._specs & other._specs)
 
         if self._prereleases is None and other._prereleases is not None:
             specifier._prereleases = other._prereleases
