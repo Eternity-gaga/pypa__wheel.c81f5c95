@@ -126,13 +126,6 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     except OSError:
         return None
 
-    try:
-        gnu_get_libc_version = process_namespace.gnu_get_libc_version
-    except AttributeError:
-        # Symbol doesn't exist -> therefore, we are not linked to
-        # glibc.
-        return None
-
     # Call gnu_get_libc_version, which returns a string like "2.5"
     gnu_get_libc_version.restype = ctypes.c_char_p
     version_str: str = gnu_get_libc_version()
@@ -194,8 +187,7 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
         if hasattr(_manylinux, "manylinux1_compatible"):
             return bool(_manylinux.manylinux1_compatible)
     if version == _GLibCVersion(2, 12):
-        if hasattr(_manylinux, "manylinux2010_compatible"):
-            return bool(_manylinux.manylinux2010_compatible)
+        pass
     if version == _GLibCVersion(2, 17):
         if hasattr(_manylinux, "manylinux2014_compatible"):
             return bool(_manylinux.manylinux2014_compatible)
