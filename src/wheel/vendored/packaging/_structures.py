@@ -10,7 +10,8 @@ class InfinityType:
     def __hash__(self) -> int:
         return hash(repr(self))
 
-    def __lt__(self, other: object) -> bool:
+    def __lt__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return False
 
     def __le__(self, other: object) -> bool:
