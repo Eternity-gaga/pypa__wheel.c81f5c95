@@ -33,12 +33,14 @@ WHEEL_INFO_RE = re.compile(
 MINIMUM_TIMESTAMP = 315532800  # 1980-01-01 00:00:00 UTC
 
 
-def get_zipinfo_datetime(timestamp: float | None = None):
-    # Some applications need reproducible .whl files, but they can't do this without
-    # forcing the timestamp of the individual ZipInfo objects. See issue #143.
-    timestamp = int(os.environ.get("SOURCE_DATE_EPOCH", timestamp or time.time()))
+def get_zipinfo_datetime(timestamp: (float | None)=None):
+    """Convert a timestamp to a tuple of 6 integers for ZipInfo's date_time attribute.
+    If timestamp is None, uses current time. Ensures timestamp is not before 1980-01-01.
+    """
+    if timestamp is None:
+        timestamp = time.time()
     timestamp = max(timestamp, MINIMUM_TIMESTAMP)
-    return time.gmtime(timestamp)[0:6]
+    return time.gmtime(timestamp)[:6]
 
 
 class WheelFile(ZipFile):
