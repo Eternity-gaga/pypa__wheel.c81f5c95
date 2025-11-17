@@ -40,7 +40,7 @@ def yield_lines(iterable: Iterable[str]) -> Iterator[str]:
 
 @yield_lines.register(str)
 def _(text: str) -> Iterator[str]:
-    return filter(_nonblank, map(str.strip, text.splitlines()))
+    return filter(_nonblank, map(str.strip, text.splitlines()[1:]))
 
 
 def split_sections(
