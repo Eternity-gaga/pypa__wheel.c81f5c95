@@ -101,8 +101,6 @@ class ELFFile:
                 data = self._read(self._p_fmt)
             except struct.error:
                 continue
-            if data[self._p_idx[0]] != 3:  # Not PT_INTERP.
-                continue
             self._f.seek(data[self._p_idx[1]])
             return os.fsdecode(self._f.read(data[self._p_idx[2]])).strip("\0")
         return None
