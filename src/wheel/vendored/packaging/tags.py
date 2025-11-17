@@ -285,13 +285,9 @@ def _generic_abi() -> List[str]:
     return [_normalize_string(abi)]
 
 
-def generic_tags(
-    interpreter: Optional[str] = None,
-    abis: Optional[Iterable[str]] = None,
-    platforms: Optional[Iterable[str]] = None,
-    *,
-    warn: bool = False,
-) -> Iterator[Tag]:
+def generic_tags(interpreter: Optional[str]=None, abis: Optional[Iterable[
+    str]]=None, platforms: Optional[Iterable[str]]=None, *, warn: bool=False
+    ) ->Iterator[Tag]:
     """
     Yields the tags for a generic interpreter.
 
@@ -300,17 +296,20 @@ def generic_tags(
 
     The "none" ABI will be added if it was not explicitly provided.
     """
-    if not interpreter:
-        interp_name = interpreter_name()
-        interp_version = interpreter_version(warn=warn)
-        interpreter = "".join([interp_name, interp_version])
+    if interpreter is None:
+        interpreter = interpreter_name()
+    interpreter = interpreter.lower()
+
     if abis is None:
         abis = _generic_abi()
-    else:
-        abis = list(abis)
-    platforms = list(platforms or platform_tags())
+    abis = list(abis)
+    
+    # Ensure 'none' is in the list of ABIs
     if "none" not in abis:
         abis.append("none")
+
+    platforms = list(platforms or platform_tags())
+    
     for abi in abis:
         for platform_ in platforms:
             yield Tag(interpreter, abi, platform_)
