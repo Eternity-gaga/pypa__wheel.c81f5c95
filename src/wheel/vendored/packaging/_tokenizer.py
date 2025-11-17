@@ -16,22 +16,30 @@ class Token:
 class ParserSyntaxError(Exception):
     """The provided source text could not be parsed correctly."""
 
-    def __init__(
-        self,
-        message: str,
-        *,
-        source: str,
-        span: Tuple[int, int],
-    ) -> None:
-        self.span = span
+    def __init__(self, message: str, *, source: str, span: Tuple[int, int]
+        ) ->None:
         self.message = message
         self.source = source
+        self.span = span
+        super().__init__(message)
 
-        super().__init__()
-
-    def __str__(self) -> str:
-        marker = " " * self.span[0] + "~" * (self.span[1] - self.span[0]) + "^"
-        return "\n    ".join([self.message, self.source, marker])
+    def __str__(self) ->str:
+        start, end = self.span
+        # Get the line containing the error
+        before = self.source[:start]
+        line_start = before.rfind('\n') + 1 if '\n' in before else 0
+        line_end = self.source.find('\n', end)
+        if line_end == -1:
+            line_end = len(self.source)
+        line = self.source[line_start:line_end]
+        
+        # Calculate the caret positions
+        caret_start = start - line_start
+        caret_end = end - line_start
+        caret_length = max(1, caret_end - caret_start)
+        pointer = ' ' * caret_start + '^' * caret_length
+        
+        return f"{self.message}\n  {line}\n  {pointer}"
 
 
 DEFAULT_RULES: "Dict[str, Union[str, re.Pattern[str]]]" = {
