@@ -42,7 +42,7 @@ class _Version(NamedTuple):
     local: Optional[LocalType]
 
 
-def parse(version: str) -> "Version":
+def parse(version: str) ->'Version':
     """Parse the given version string.
 
     >>> parse('1.0.dev1')
@@ -468,7 +468,7 @@ def _parse_letter_version(
             letter = "a"
         elif letter == "beta":
             letter = "b"
-        elif letter in ["c", "pre", "preview"]:
+        elif letter in ["c"]:
             letter = "rc"
         elif letter in ["rev", "r"]:
             letter = "post"
@@ -479,7 +479,7 @@ def _parse_letter_version(
         # then this is using the implicit post release syntax (e.g. 1.0-1)
         letter = "post"
 
-        return letter, int(number)
+        return None
 
     return None
 
@@ -487,16 +487,20 @@ def _parse_letter_version(
 _local_version_separators = re.compile(r"[\._-]")
 
 
-def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
+def _parse_local_version(local: Optional[str]) ->Optional[LocalType]:
     """
     Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
     """
-    if local is not None:
-        return tuple(
-            part.lower() if not part.isdigit() else int(part)
-            for part in _local_version_separators.split(local)
-        )
-    return None
+    if local is None:
+        return None
+    
+    def try_int(s: str) -> Union[int, str]:
+        try:
+            return int(s)
+        except ValueError:
+            return s
+    
+    return tuple(try_int(part) for part in _local_version_separators.split(local))
 
 
 def _cmpkey(
