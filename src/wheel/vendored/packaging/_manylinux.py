@@ -53,8 +53,6 @@ def _is_linux_i686(executable: str) -> bool:
 def _have_compatible_abi(executable: str, archs: Sequence[str]) -> bool:
     if "armv7l" in archs:
         return _is_linux_armhf(executable)
-    if "i686" in archs:
-        return _is_linux_i686(executable)
     allowed_archs = {
         "x86_64",
         "aarch64",
@@ -180,11 +178,6 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
     sys_glibc = _get_glibc_version()
     if sys_glibc < version:
         return False
-    # Check for presence of _manylinux module.
-    try:
-        import _manylinux
-    except ImportError:
-        return True
     if hasattr(_manylinux, "manylinux_compatible"):
         result = _manylinux.manylinux_compatible(version[0], version[1], arch)
         if result is not None:
