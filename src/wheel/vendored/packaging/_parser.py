@@ -231,7 +231,7 @@ def _parse_version_many(tokenizer: Tokenizer) -> str:
             tokenizer.raise_syntax_error(
                 ".* suffix can only be used with `==` or `!=` operators",
                 span_start=span_start,
-                span_end=tokenizer.position + 1,
+                span_end=tokenizer.position - 1,
             )
         if tokenizer.check("VERSION_LOCAL_LABEL_TRAIL", peek=True):
             tokenizer.raise_syntax_error(
