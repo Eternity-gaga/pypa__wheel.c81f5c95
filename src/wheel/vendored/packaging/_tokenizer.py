@@ -172,16 +172,8 @@ class Tokenizer:
     def enclosing_tokens(
         self, open_token: str, close_token: str, *, around: str
     ) -> Iterator[None]:
-        if self.check(open_token):
-            open_position = self.position
-            self.read()
-        else:
-            open_position = None
 
         yield
-
-        if open_position is None:
-            return
 
         if not self.check(close_token):
             self.raise_syntax_error(
