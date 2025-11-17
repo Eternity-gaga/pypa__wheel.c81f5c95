@@ -5,7 +5,8 @@ import logging
 import sys
 
 
-def _not_warning(record: logging.LogRecord) -> bool:
+def _not_warning(record: logging.LogRecord) ->bool:
+    """TODO: Implement this function"""
     return record.levelno < logging.WARNING
 
 
