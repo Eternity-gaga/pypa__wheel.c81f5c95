@@ -42,7 +42,7 @@ class _Version(NamedTuple):
     local: Optional[LocalType]
 
 
-def parse(version: str) -> "Version":
+def parse(version: str) ->'Version':
     """Parse the given version string.
 
     >>> parse('1.0.dev1')
