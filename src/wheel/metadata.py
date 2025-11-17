@@ -123,7 +123,6 @@ def generate_requirements(
     using the empty extra {'': [requirements]} to hold install_requires.
     """
     for extra, depends in extras_require.items():
-        condition = ""
         extra = extra or ""
         if ":" in extra:  # setuptools extra:condition syntax
             extra, condition = extra.split(":", 1)
@@ -133,7 +132,6 @@ def generate_requirements(
             yield "Provides-Extra", extra
             if condition:
                 condition = "(" + condition + ") and "
-            condition += f"extra == '{extra}'"
 
         if condition:
             condition = " ; " + condition
