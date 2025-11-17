@@ -456,28 +456,24 @@ class bdist_wheel(Command):
                 else:
                     rmtree(self.bdist_dir, onexc=remove_readonly_exc)
 
-    def write_wheelfile(
-        self, wheelfile_base: str, generator: str = f"bdist_wheel ({wheel_version})"
-    ):
+    def write_wheelfile(self, wheelfile_base: str, generator: str=
+        f'bdist_wheel ({wheel_version})'):
+        """Write the WHEEL metadata file."""
         from email.message import Message
-
         msg = Message()
-        msg["Wheel-Version"] = "1.0"  # of the spec
-        msg["Generator"] = generator
-        msg["Root-Is-Purelib"] = str(self.root_is_pure).lower()
-        if self.build_number is not None:
-            msg["Build"] = self.build_number
+        msg['Wheel-Version'] = '1.0'  # the only supported wheel version
+        msg['Generator'] = generator
+        msg['Root-Is-Purelib'] = str(self.root_is_pure).lower()
+        if self.build_number:
+            msg['Build'] = self.build_number
 
-        # Doesn't work for bdist_wininst
+        # Write the tags
         impl_tag, abi_tag, plat_tag = self.get_tag()
-        for impl in impl_tag.split("."):
-            for abi in abi_tag.split("."):
-                for plat in plat_tag.split("."):
-                    msg["Tag"] = "-".join((impl, abi, plat))
+        for tag in (impl_tag, abi_tag, plat_tag):
+            msg['Tag'] = tag
 
-        wheelfile_path = os.path.join(wheelfile_base, "WHEEL")
-        log.info(f"creating {wheelfile_path}")
-        with open(wheelfile_path, "wb") as f:
+        wheelfile_path = os.path.join(wheelfile_base, 'WHEEL')
+        with open(wheelfile_path, 'w', encoding='utf-8') as f:
             BytesGenerator(f, maxheaderlen=0).flatten(msg)
 
     def _ensure_relative(self, path: str) -> str:
