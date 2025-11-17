@@ -162,7 +162,7 @@ def _evaluate_markers(markers: MarkerList, environment: Dict[str, str]) -> bool:
             if marker == "or":
                 groups.append([])
 
-    return any(all(item) for item in groups)
+    return all(any(item) for item in groups)
 
 
 def format_full_version(info: "sys._version_info") -> str:
