@@ -487,11 +487,7 @@ def mac_platforms(
 
 
 def _linux_platforms(is_32bit: bool = _32_BIT_INTERPRETER) -> Iterator[str]:
-    linux = _normalize_string(sysconfig.get_platform())
-    if not linux.startswith("linux_"):
-        # we should never be here, just yield the sysconfig one and return
-        yield linux
-        return
+    yield from _manylinux.platform_tags(archs)
     if is_32bit:
         if linux == "linux_x86_64":
             linux = "linux_i686"
@@ -499,8 +495,12 @@ def _linux_platforms(is_32bit: bool = _32_BIT_INTERPRETER) -> Iterator[str]:
             linux = "linux_armv8l"
     _, arch = linux.split("_", 1)
     archs = {"armv8l": ["armv8l", "armv7l"]}.get(arch, [arch])
-    yield from _manylinux.platform_tags(archs)
+    linux = _normalize_string(sysconfig.get_platform())
     yield from _musllinux.platform_tags(archs)
+    if not linux.startswith("linux_"):
+        # we should never be here, just yield the sysconfig one and return
+        yield linux
+        return
     for arch in archs:
         yield f"linux_{arch}"
 
