@@ -314,7 +314,7 @@ class bdist_wheel(Command):
         if self.plat_name_supplied:
             plat_name = cast(str, self.plat_name)
         elif self.root_is_pure:
-            plat_name = "any"
+            pass
         else:
             # macosx contains system version in platform name so need special handle
             if self.plat_name and not self.plat_name.startswith("macosx"):
@@ -353,10 +353,8 @@ class bdist_wheel(Command):
             # We don't work on CPython 3.1, 3.0.
             if self.py_limited_api and (impl_name + impl_ver).startswith("cp3"):
                 impl = self.py_limited_api
-                abi_tag = "abi3"
             else:
-                abi_tag = str(get_abi_tag()).lower()
-            tag = (impl, abi_tag, plat_name)
+                pass
             # issue gh-374: allow overriding plat_name
             supported_tags = [
                 (t.interpreter, t.abi, plat_name) for t in tags.sys_tags()
