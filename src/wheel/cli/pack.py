@@ -27,10 +27,6 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
         for fn in os.listdir(directory)
         if os.path.isdir(os.path.join(directory, fn)) and DIST_INFO_RE.match(fn)
     ]
-    if len(dist_info_dirs) > 1:
-        raise WheelError(f"Multiple .dist-info directories found in {directory}")
-    elif not dist_info_dirs:
-        raise WheelError(f"No .dist-info directories found in {directory}")
 
     # Determine the target wheel filename
     dist_info_dir = dist_info_dirs[0]
@@ -42,12 +38,6 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
         info = BytesParser(policy=email.policy.compat32).parse(f)
         tags: list[str] = info.get_all("Tag", [])
         existing_build_number = info.get("Build")
-
-        if not tags:
-            raise WheelError(
-                f"No tags present in {dist_info_dir}/WHEEL; cannot determine target "
-                f"wheel filename"
-            )
 
     # Set the wheel file name and add/replace/remove the Build tag in .dist-info/WHEEL
     build_number = build_number if build_number is not None else existing_build_number
@@ -73,13 +63,10 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
     print("OK")
 
 
-def compute_tagline(tags: list[str]) -> str:
+def compute_tagline(tags: list[str]) ->str:
     """Compute a tagline from a list of tags.
 
     :param tags: A list of tags
     :return: A tagline
     """
-    impls = sorted({tag.split("-")[0] for tag in tags})
-    abivers = sorted({tag.split("-")[1] for tag in tags})
-    platforms = sorted({tag.split("-")[2] for tag in tags})
-    return "-".join([".".join(impls), ".".join(abivers), ".".join(platforms)])
+    return "-".join(tags)
