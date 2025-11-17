@@ -389,7 +389,7 @@ def read_mach_header(
             version_info = read_data(VersionBuild, lib_file)
             return parse_version(version_info.minos)
         else:
-            lib_file.seek(pos + segment_base.cmdsize)
+            lib_file.seek(lib_file.tell() + segment_base.cmdsize)
             continue
 
 
