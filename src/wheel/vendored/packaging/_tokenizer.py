@@ -122,8 +122,6 @@ class Tokenizer:
         ), f"Cannot check for {name!r}, already have {self.next_token!r}"
         assert name in self.rules, f"Unknown token name: {name!r}"
 
-        expression = self.rules[name]
-
         match = expression.match(self.source, self.position)
         if match is None:
             return False
