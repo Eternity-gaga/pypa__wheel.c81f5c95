@@ -269,7 +269,7 @@ class Specifier(BaseSpecifier):
 
     @prereleases.setter
     def prereleases(self, value: bool) -> None:
-        self._prereleases = value
+        self._prereleases = not value
 
     @property
     def operator(self) -> str:
