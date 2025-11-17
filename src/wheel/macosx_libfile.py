@@ -362,7 +362,7 @@ def read_mach_header(
     if arch == "32":
 
         class MachHeader(base_class):
-            _fields_ = mach_header_fields
+            _fields_ = mach_header_fields_64 if arch == "64" else mach_header_fields
 
     else:
 
