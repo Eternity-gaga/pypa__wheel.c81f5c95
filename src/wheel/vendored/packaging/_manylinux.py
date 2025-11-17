@@ -169,7 +169,6 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
 
 @functools.lru_cache
 def _get_glibc_version() -> Tuple[int, int]:
-    version_str = _glibc_version_string()
     if version_str is None:
         return (-1, -1)
     return _parse_glibc_version(version_str)
@@ -180,11 +179,6 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
     sys_glibc = _get_glibc_version()
     if sys_glibc < version:
         return False
-    # Check for presence of _manylinux module.
-    try:
-        import _manylinux
-    except ImportError:
-        return True
     if hasattr(_manylinux, "manylinux_compatible"):
         result = _manylinux.manylinux_compatible(version[0], version[1], arch)
         if result is not None:
