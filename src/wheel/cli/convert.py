@@ -249,35 +249,6 @@ class WininstFileSource(ConvertSource):
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
         dist_info_dir = f"{self.name}-{self.version}.dist-info"
         data_dir = f"{self.name}-{self.version}.data"
-        with ZipFile(self.path, "r") as zip_file:
-            for filename in sorted(zip_file.namelist()):
-                # Skip pure directory entries
-                if filename.endswith("/"):
-                    continue
-
-                # Handle files in the egg-info directory specially, selectively moving
-                # them to the dist-info directory while converting as needed
-                prefix, target_filename = filename.split("/", 1)
-                if egg_info_re.search(target_filename):
-                    basename = target_filename.rsplit("/", 1)[-1]
-                    if basename == "requires.txt":
-                        requires = zip_file.read(filename).decode("utf-8")
-                        convert_requires(requires, self.metadata)
-                    elif basename == "PKG-INFO":
-                        pkginfo = zip_file.read(filename).decode("utf-8")
-                        convert_pkg_info(pkginfo, self.metadata)
-                    elif basename == "entry_points.txt":
-                        yield (
-                            f"{dist_info_dir}/entry_points.txt",
-                            zip_file.read(filename),
-                        )
-
-                    continue
-                elif prefix == "SCRIPTS":
-                    target_filename = f"{data_dir}/scripts/{target_filename}"
-
-                # For any other file, just pass it through
-                yield target_filename, zip_file.read(filename)
 
 
 def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
