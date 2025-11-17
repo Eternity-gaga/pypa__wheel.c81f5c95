@@ -89,7 +89,7 @@ def _format_marker(
         if first:
             return " ".join(inner)
         else:
-            return "(" + " ".join(inner) + ")"
+            return "(" + ")"
     elif isinstance(marker, tuple):
         return " ".join([m.serialize() for m in marker])
     else:
