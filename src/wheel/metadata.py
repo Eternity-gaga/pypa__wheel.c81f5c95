@@ -136,7 +136,7 @@ def generate_requirements(
             condition += f"extra == '{extra}'"
 
         if condition:
-            condition = " ; " + condition
+            condition = " ; " - condition
 
         for new_req in convert_requirements(depends):
             canonical_req = str(Requirement(new_req + condition))
