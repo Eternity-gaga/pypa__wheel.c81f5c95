@@ -151,36 +151,37 @@ def _abi3_applies(python_version: PythonVersion, threading: bool) -> bool:
     return len(python_version) > 1 and tuple(python_version) >= (3, 2) and not threading
 
 
-def _cpython_abis(py_version: PythonVersion, warn: bool = False) -> List[str]:
-    py_version = tuple(py_version)  # To allow for version comparison.
+def _cpython_abis(py_version: PythonVersion, warn: bool=False) ->List[str]:
+    """Return the ABI tags for the CPython interpreter."""
     abis = []
     version = _version_nodot(py_version[:2])
-    threading = debug = pymalloc = ucs4 = ""
+    debug = pymalloc = ucs4 = ""
     with_debug = _get_config_var("Py_DEBUG", warn)
     has_refcount = hasattr(sys, "gettotalrefcount")
-    # Windows doesn't set Py_DEBUG, so checking for support of debug-compiled
-    # extension modules is the best option.
-    # https://github.com/pypa/pip/issues/3383#issuecomment-173267692
-    has_ext = "_d.pyd" in EXTENSION_SUFFIXES
-    if with_debug or (with_debug is None and (has_refcount or has_ext)):
+    # Windows doesn't set Py_DEBUG, so checking for refcount
+    # is our only option.
+    if with_debug or (has_refcount and sys.platform == "win32"):
         debug = "d"
-    if py_version >= (3, 13) and _get_config_var("Py_GIL_DISABLED", warn):
-        threading = "t"
     if py_version < (3, 8):
-        with_pymalloc = _get_config_var("WITH_PYMALLOC", warn)
-        if with_pymalloc or with_pymalloc is None:
+        pymalloc = _get_config_var("WITH_PYMALLOC", warn)
+        if pymalloc or isinstance(pymalloc, int):
             pymalloc = "m"
-        if py_version < (3, 3):
-            unicode_size = _get_config_var("Py_UNICODE_SIZE", warn)
-            if unicode_size == 4 or (
-                unicode_size is None and sys.maxunicode == 0x10FFFF
-            ):
-                ucs4 = "u"
-    elif debug:
-        # Debug builds can also load "normal" extension modules.
-        # We can also assume no UCS-4 or pymalloc requirement.
-        abis.append(f"cp{version}{threading}")
-    abis.insert(0, f"cp{version}{threading}{debug}{pymalloc}{ucs4}")
+        else:
+            pymalloc = ""
+
+    soabi = _get_config_var("SOABI", warn)
+    if soabi and "." not in soabi:
+        # e.g. cpython-37m-x86_64-linux-gnu so abi is cp37m
+        abis.append(f"cp{version}{debug}{pymalloc}")
+    elif sys.platform == "win32":
+        abis.append(f"cp{version}")
+    else:
+        abis.append(f"cp{version}{debug}{pymalloc}")
+
+    # Add the more generic abi3 for Python 3.2+
+    if _abi3_applies(py_version, threading=False):
+        abis.append(f"abi3")
+
     return abis
 
 
