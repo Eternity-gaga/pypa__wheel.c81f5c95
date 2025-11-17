@@ -235,7 +235,6 @@ class Version(_BaseVersion):
         >>> str(Version("1.0a5"))
         '1.0a5'
         """
-        parts = []
 
         # Epoch
         if self.epoch != 0:
