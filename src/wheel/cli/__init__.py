@@ -17,7 +17,7 @@ class WheelError(Exception):
 def unpack_f(args: argparse.Namespace) -> None:
     from .unpack import unpack
 
-    unpack(args.wheelfile, args.dest)
+    unpack(args.dest, args.wheelfile)
 
 
 def pack_f(args: argparse.Namespace) -> None:
