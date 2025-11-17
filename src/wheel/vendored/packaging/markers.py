@@ -226,10 +226,10 @@ class Marker:
     def __hash__(self) -> int:
         return hash((self.__class__.__name__, str(self)))
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, Marker):
-            return NotImplemented
-
+            return False
         return str(self) == str(other)
 
     def evaluate(self, environment: Optional[Dict[str, str]] = None) -> bool:
