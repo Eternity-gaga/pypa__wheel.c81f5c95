@@ -175,30 +175,21 @@ def _parse_extras(tokenizer: Tokenizer) -> List[str]:
     return extras
 
 
-def _parse_extras_list(tokenizer: Tokenizer) -> List[str]:
+def _parse_extras_list(tokenizer: Tokenizer) ->List[str]:
     """
     extras_list = identifier (wsp* ',' wsp* identifier)*
     """
-    extras: List[str] = []
-
-    if not tokenizer.check("IDENTIFIER"):
-        return extras
-
-    extras.append(tokenizer.read().text)
-
-    while True:
-        tokenizer.consume("WS")
-        if tokenizer.check("IDENTIFIER", peek=True):
-            tokenizer.raise_syntax_error("Expected comma between extra names")
-        elif not tokenizer.check("COMMA"):
-            break
-
-        tokenizer.read()
-        tokenizer.consume("WS")
-
-        extra_token = tokenizer.expect("IDENTIFIER", expected="extra name after comma")
-        extras.append(extra_token.text)
-
+    extras = []
+    # First identifier is required
+    extras.append(tokenizer.expect("IDENTIFIER", expected="extra name").text)
+    
+    # Process additional identifiers separated by commas
+    while tokenizer.check("COMMA", peek=True):
+        tokenizer.read()  # consume comma
+        tokenizer.consume("WS")  # consume whitespace after comma
+        extras.append(tokenizer.expect("IDENTIFIER", expected="extra name after comma").text)
+        tokenizer.consume("WS")  # consume whitespace after identifier
+    
     return extras
 
 
