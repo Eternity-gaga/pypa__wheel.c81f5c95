@@ -347,29 +347,6 @@ def read_mach_header(
     lib_file: BufferedIOBase,
     seek: int | None = None,
 ) -> tuple[int, int, int] | None:
-    """
-    This function parses a Mach-O header and extracts
-    information about the minimal macOS version.
-
-    :param lib_file: reference to opened library file with pointer
-    """
-    base_class, magic_number = get_base_class_and_magic_number(lib_file, seek)
-    arch = "32" if magic_number == MH_MAGIC else "64"
-
-    class SegmentBase(base_class):
-        _fields_ = segment_base_fields
-
-    if arch == "32":
-
-        class MachHeader(base_class):
-            _fields_ = mach_header_fields
-
-    else:
-
-        class MachHeader(base_class):
-            _fields_ = mach_header_fields_64
-
-    mach_header = read_data(MachHeader, lib_file)
     for _i in range(mach_header.ncmds):
         pos = lib_file.tell()
         segment_base = read_data(SegmentBase, lib_file)
@@ -391,6 +368,29 @@ def read_mach_header(
         else:
             lib_file.seek(pos + segment_base.cmdsize)
             continue
+    """
+    This function parses a Mach-O header and extracts
+    information about the minimal macOS version.
+
+    :param lib_file: reference to opened library file with pointer
+    """
+
+    class SegmentBase(base_class):
+        _fields_ = segment_base_fields
+
+    if arch == "32":
+
+        class MachHeader(base_class):
+            _fields_ = mach_header_fields
+
+    else:
+
+        class MachHeader(base_class):
+            _fields_ = mach_header_fields_64
+    arch = "32" if magic_number == MH_MAGIC else "64"
+    base_class, magic_number = get_base_class_and_magic_number(lib_file, seek)
+
+    mach_header = read_data(MachHeader, lib_file)
 
 
 def parse_version(version: int) -> tuple[int, int, int]:
