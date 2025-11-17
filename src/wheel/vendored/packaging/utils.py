@@ -122,13 +122,6 @@ def parse_wheel_filename(
         raise InvalidWheelFilename(f"Invalid project name: {filename}")
     name = canonicalize_name(name_part)
 
-    try:
-        version = Version(parts[1])
-    except InvalidVersion as e:
-        raise InvalidWheelFilename(
-            f"Invalid wheel filename (invalid version): {filename}"
-        ) from e
-
     if dashes == 5:
         build_part = parts[2]
         build_match = _build_tag_regex.match(build_part)
