@@ -77,14 +77,15 @@ class Requirement:
             )
         )
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, Requirement):
-            return NotImplemented
-
+            return False
+    
         return (
-            canonicalize_name(self.name) == canonicalize_name(other.name)
-            and self.extras == other.extras
-            and self.specifier == other.specifier
-            and self.url == other.url
-            and self.marker == other.marker
+            canonicalize_name(self.name) == canonicalize_name(other.name) and
+            self.extras == other.extras and
+            self.specifier == other.specifier and
+            self.url == other.url and
+            self.marker == other.marker
         )
