@@ -87,21 +87,20 @@ def get_platform(archive_root: str | None) -> str:
     return result.replace("-", "_")
 
 
-def get_flag(
-    var: str, fallback: bool, expected: bool = True, warn: bool = True
-) -> bool:
+def get_flag(var: str, fallback: bool, expected: bool=True, warn: bool=True
+    ) ->bool:
     """Use a fallback value for determining SOABI flags if the needed config
     var is unset or unavailable."""
     val = sysconfig.get_config_var(var)
     if val is None:
-        if warn:
-            warnings.warn(
-                f"Config variable '{var}' is unset, Python ABI tag may be incorrect",
-                RuntimeWarning,
-                stacklevel=2,
-            )
         return fallback
-    return val == expected
+    if warn and (bool(val) != expected):
+        warnings.warn(
+            f"'{var}' is {val!r}, expected {expected!r}",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    return bool(val) == expected
 
 
 def get_abi_tag() -> str | None:
