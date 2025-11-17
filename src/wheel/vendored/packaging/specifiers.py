@@ -386,6 +386,17 @@ class Specifier(BaseSpecifier):
     def _compare_equal(self, prospective: Version, spec: str) -> bool:
         # We need special logic to handle prefix matching
         if spec.endswith(".*"):
+            # Convert our spec string into a Version
+            spec_version = Version(spec)
+
+            # If the specifier does not have a local segment, then we want to
+            # act as if the prospective version also does not have a local
+            # segment.
+            if not spec_version.local:
+                prospective = Version(prospective.public)
+
+            return prospective == spec_version
+        else:
             # In the case of prefix matching we want to ignore local segment.
             normalized_prospective = canonicalize_version(
                 prospective.public, strip_trailing_zero=False
@@ -411,17 +422,6 @@ class Specifier(BaseSpecifier):
             shortened_prospective = padded_prospective[: len(split_spec)]
 
             return shortened_prospective == split_spec
-        else:
-            # Convert our spec string into a Version
-            spec_version = Version(spec)
-
-            # If the specifier does not have a local segment, then we want to
-            # act as if the prospective version also does not have a local
-            # segment.
-            if not spec_version.local:
-                prospective = Version(prospective.public)
-
-            return prospective == spec_version
 
     def _compare_not_equal(self, prospective: Version, spec: str) -> bool:
         return not self._compare_equal(prospective, spec)
