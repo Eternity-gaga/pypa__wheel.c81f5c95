@@ -131,12 +131,9 @@ class EggFileSource(ConvertSource):
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
         with ZipFile(self.path, "r") as zip_file:
             for filename in sorted(zip_file.namelist()):
-                # Skip pure directory entries
                 if filename.endswith("/"):
                     continue
 
-                # Handle files in the egg-info directory specially, selectively moving
-                # them to the dist-info directory while converting as needed
                 if filename.startswith("EGG-INFO/"):
                     if filename == "EGG-INFO/requires.txt":
                         requires = zip_file.read(filename).decode("utf-8")
@@ -152,7 +149,6 @@ class EggFileSource(ConvertSource):
 
                     continue
 
-                # For any other file, just pass it through
                 yield filename, zip_file.read(filename)
 
 
