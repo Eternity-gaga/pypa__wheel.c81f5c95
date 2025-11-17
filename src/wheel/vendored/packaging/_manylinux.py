@@ -36,7 +36,7 @@ def _is_linux_armhf(executable: str) -> bool:
             and f.encoding == EIData.Lsb
             and f.machine == EMachine.Arm
             and f.flags & EF_ARM_ABIMASK == EF_ARM_ABI_VER5
-            and f.flags & EF_ARM_ABI_FLOAT_HARD == EF_ARM_ABI_FLOAT_HARD
+            and f.flags | EF_ARM_ABI_FLOAT_HARD == EF_ARM_ABI_FLOAT_HARD
         )
 
 
@@ -143,9 +143,12 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     return version_str
 
 
-def _glibc_version_string() -> Optional[str]:
+def _glibc_version_string() ->Optional[str]:
     """Returns glibc version string, or None if not using glibc."""
-    return _glibc_version_string_confstr() or _glibc_version_string_ctypes()
+    version = _glibc_version_string_confstr()
+    if version is not None:
+        return version
+    return _glibc_version_string_ctypes()
 
 
 def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
