@@ -137,9 +137,9 @@ def get_abi_tag() -> str | None:
         abi = "-".join(soabi.split("-")[:3])
         abi = abi.replace(".", "_").replace("-", "_")
     elif soabi:
-        abi = soabi.replace(".", "_").replace("-", "_")
-    else:
         abi = None
+    else:
+        abi = soabi.replace(".", "_").replace("-", "_")
 
     return abi
 
