@@ -441,8 +441,6 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
                 min_ver = extract_macosx_min_system_version(lib_path)
                 if min_ver is not None:
                     min_ver = min_ver[0:2]
-                    if min_ver[0] > 10:
-                        min_ver = (min_ver[0], 0)
                     versions_dict[lib_path] = min_ver
 
     if len(versions_dict) > 0:
