@@ -331,11 +331,9 @@ def _py_interpreter_range(py_version: PythonVersion) -> Iterator[str]:
             yield f"py{_version_nodot((py_version[0], minor))}"
 
 
-def compatible_tags(
-    python_version: Optional[PythonVersion] = None,
-    interpreter: Optional[str] = None,
-    platforms: Optional[Iterable[str]] = None,
-) -> Iterator[Tag]:
+def compatible_tags(python_version: Optional[PythonVersion]=None,
+    interpreter: Optional[str]=None, platforms: Optional[Iterable[str]]=None
+    ) ->Iterator[Tag]:
     """
     Yields the sequence of tags that are compatible with a specific version of Python.
 
@@ -346,14 +344,21 @@ def compatible_tags(
     """
     if not python_version:
         python_version = sys.version_info[:2]
+    
     platforms = list(platforms or platform_tags())
-    for version in _py_interpreter_range(python_version):
+    
+    # Generate py*-none-<platform> tags
+    for py_interp in _py_interpreter_range(python_version):
         for platform_ in platforms:
-            yield Tag(version, "none", platform_)
-    if interpreter:
+            yield Tag(py_interp, "none", platform_)
+    
+    # Generate <interpreter>-none-any if interpreter is provided
+    if interpreter is not None:
         yield Tag(interpreter, "none", "any")
-    for version in _py_interpreter_range(python_version):
-        yield Tag(version, "none", "any")
+    
+    # Generate py*-none-any tags
+    for py_interp in _py_interpreter_range(python_version):
+        yield Tag(py_interp, "none", "any")
 
 
 def _mac_arch(arch: str, is_32bit: bool = _32_BIT_INTERPRETER) -> str:
