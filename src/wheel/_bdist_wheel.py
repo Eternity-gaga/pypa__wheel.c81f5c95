@@ -144,8 +144,11 @@ def get_abi_tag() -> str | None:
     return abi
 
 
-def safer_name(name: str) -> str:
-    return safe_name(name).replace("-", "_")
+def safer_name(name: str) ->str:
+    """Convert an arbitrary string to a standard distribution name
+    Any runs of non-alphanumeric characters are replaced with a single '_'.
+    """
+    return re.sub("[^A-Za-z0-9]+", "_", name)
 
 
 def safer_version(version: str) -> str:
