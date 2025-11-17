@@ -106,39 +106,38 @@ class WheelFile(ZipFile):
                         urlsafe_b64decode(hash_sum.encode("ascii")),
                     )
 
-    def open(
-        self,
-        name_or_info: str | ZipInfo,
-        mode: Literal["r", "w"] = "r",
-        pwd: bytes | None = None,
-    ) -> IO[bytes]:
-        def _update_crc(newdata: bytes) -> None:
-            eof = ef._eof
-            update_crc_orig(newdata)
-            running_hash.update(newdata)
-            if eof and running_hash.digest() != expected_hash:
-                raise WheelError(f"Hash mismatch for file '{ef_name}'")
-
-        ef_name = (
-            name_or_info.filename if isinstance(name_or_info, ZipInfo) else name_or_info
-        )
-        if (
-            mode == "r"
-            and not ef_name.endswith("/")
-            and ef_name not in self._file_hashes
-        ):
-            raise WheelError(f"No hash found for file '{ef_name}'")
-
-        ef = ZipFile.open(self, name_or_info, mode, pwd)
-        if mode == "r" and not ef_name.endswith("/"):
-            algorithm, expected_hash = self._file_hashes[ef_name]
-            if expected_hash is not None:
-                # Monkey patch the _update_crc method to also check for the hash from
-                # RECORD
-                running_hash = hashlib.new(algorithm)
-                update_crc_orig, ef._update_crc = ef._update_crc, _update_crc
-
-        return ef
+    def open(self, name_or_info: (str | ZipInfo), mode: Literal['r', 'w']='r',
+        pwd: (bytes | None)=None) ->IO[bytes]:
+        """Open a file from the wheel for reading or writing, verifying hashes when reading."""
+        filename = name_or_info.filename if isinstance(name_or_info, ZipInfo) else name_or_info
+    
+        if mode == 'r':
+            if filename not in self._file_hashes:
+                raise WheelError(f"File {filename} not found in wheel")
+        
+            # Get the expected hash if available
+            expected_algorithm, expected_hash = self._file_hashes.get(filename, (None, None))
+        
+            # Open the file through parent class
+            fileobj = super().open(name_or_info, mode, pwd)
+        
+            if expected_algorithm is not None and expected_hash is not None:
+                # Read and verify the file contents
+                data = fileobj.read()
+                hash_obj = hashlib.new(expected_algorithm)
+                hash_obj.update(data)
+                actual_hash = hash_obj.digest()
+            
+                if actual_hash != expected_hash:
+                    raise WheelError(f"Hash mismatch for file {filename}")
+            
+                # Return a new BytesIO with the verified data
+                return BytesIO(data)
+            else:
+                # For files without hash (like RECORD itself), return as-is
+                return fileobj
+        else:  # mode == 'w'
+            return super().open(name_or_info, mode, pwd)
 
     def write_files(self, base_dir: str):
         log.info(f"creating '{self.filename}' and adding '{base_dir}' to it")
