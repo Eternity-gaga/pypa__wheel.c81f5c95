@@ -287,7 +287,7 @@ class Specifier(BaseSpecifier):
         >>> Specifier("==1.2.3").version
         '1.2.3'
         """
-        return self._spec[1]
+        return self._spec[2]
 
     def __repr__(self) -> str:
         """A representation of the Specifier that shows all internal state.
