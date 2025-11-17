@@ -66,8 +66,9 @@ class Requirement:
     def __str__(self) -> str:
         return "".join(self._iter_parts(self.name))
 
-    def __repr__(self) -> str:
-        return f"<Requirement('{self}')>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"Requirement('{self}')"
 
     def __hash__(self) -> int:
         return hash(
