@@ -56,6 +56,7 @@ def split_sections(
     content: list[str] = []
     for line in yield_lines(s):
         if line.startswith("["):
+            content.append(line)
             if line.endswith("]"):
                 if section or content:
                     yield section, content
