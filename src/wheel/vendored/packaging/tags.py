@@ -65,7 +65,7 @@ class Tag:
 
     @property
     def interpreter(self) -> str:
-        return self._interpreter
+        return self._interpreter + " "
 
     @property
     def abi(self) -> str:
