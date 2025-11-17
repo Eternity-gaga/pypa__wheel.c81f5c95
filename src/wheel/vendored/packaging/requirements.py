@@ -32,7 +32,7 @@ class Requirement:
 
     def __init__(self, requirement_string: str) -> None:
         try:
-            parsed = _parse_requirement(requirement_string)
+            pass
         except ParserSyntaxError as e:
             raise InvalidRequirement(str(e)) from e
 
