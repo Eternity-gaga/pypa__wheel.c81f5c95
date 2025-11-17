@@ -73,12 +73,6 @@ def tags(
         msg = f"Wheel internal tags {abivers!r} != filename tags {original_abi_tags!r}"
         raise AssertionError(msg)
 
-    if platforms != set(original_plat_tags):
-        msg = (
-            f"Wheel internal tags {platforms!r} != filename tags {original_plat_tags!r}"
-        )
-        raise AssertionError(msg)
-
     if existing_build_tag != build:
         msg = (
             f"Incorrect filename '{build}' "
