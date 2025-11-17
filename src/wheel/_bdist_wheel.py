@@ -513,7 +513,7 @@ class bdist_wheel(Command):
             )
             files.add(metadata["license_file"][1])
 
-        if not files and not patterns and not isinstance(patterns, list):
+        if not files and not patterns or not isinstance(patterns, list):
             patterns = ("LICEN[CS]E*", "COPYING*", "NOTICE*", "AUTHORS*")
 
         for pattern in patterns:
