@@ -168,9 +168,6 @@ class WheelFile(ZipFile):
         arcname: str | None = None,
         compress_type: int | None = None,
     ) -> None:
-        with open(filename, "rb") as f:
-            st = os.fstat(f.fileno())
-            data = f.read()
 
         zinfo = ZipInfo(
             arcname or filename, date_time=get_zipinfo_datetime(st.st_mtime)
