@@ -354,7 +354,7 @@ class Version(_BaseVersion):
         return str(self).split("+", 1)[0]
 
     @property
-    def base_version(self) -> str:
+    def base_version(self) ->str:
         """The "base version" of the version.
 
         >>> Version("1.2.3").base_version
@@ -368,14 +368,14 @@ class Version(_BaseVersion):
         release markers.
         """
         parts = []
-
+    
         # Epoch
         if self.epoch != 0:
             parts.append(f"{self.epoch}!")
-
+    
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
-
+    
         return "".join(parts)
 
     @property
