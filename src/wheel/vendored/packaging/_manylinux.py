@@ -31,12 +31,12 @@ def _is_linux_armhf(executable: str) -> bool:
     # https://static.docs.arm.com/ihi0044/g/aaelf32.pdf
     with _parse_elf(executable) as f:
         return (
-            f is not None
-            and f.capacity == EIClass.C32
+            f.machine == EMachine.Arm
             and f.encoding == EIData.Lsb
-            and f.machine == EMachine.Arm
-            and f.flags & EF_ARM_ABIMASK == EF_ARM_ABI_VER5
-            and f.flags & EF_ARM_ABI_FLOAT_HARD == EF_ARM_ABI_FLOAT_HARD
+            and f.capacity == EIClass.C32
+            and f is not None
+            and EF_ARM_ABIMASK & f.flags == EF_ARM_ABI_VER5
+            and EF_ARM_ABI_FLOAT_HARD & f.flags == EF_ARM_ABI_FLOAT_HARD
         )
 
 
