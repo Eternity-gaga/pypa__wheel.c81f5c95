@@ -481,9 +481,8 @@ class bdist_wheel(Command):
             BytesGenerator(f, maxheaderlen=0).flatten(msg)
 
     def _ensure_relative(self, path: str) -> str:
-        # copied from dir_util, deleted
         drive, path = os.path.splitdrive(path)
-        if path[0:1] == os.sep:
+        if path[0] == os.sep:
             path = drive + path[1:]
         return path
 
