@@ -41,68 +41,60 @@ class ELFFile:
     Representation of an ELF executable.
     """
 
-    def __init__(self, f: IO[bytes]) -> None:
-        self._f = f
+    def __init__(self, f: IO[bytes]) ->None:
+        """Initialize ELF file parser."""
+        self._file = f
+        self._file.seek(0)
+        
+        # Read ELF identification
+        e_ident = self._file.read(16)
+        if len(e_ident) != 16 or e_ident[:4] != b'\x7fELF':
+            raise ELFInvalid("Invalid ELF magic number")
+            
+        self.ei_class = EIClass(e_ident[4])
+        self.ei_data = EIData(e_ident[5])
+        
+        # Set struct endianness and word size
+        endian = '<' if self.ei_data == EIData.Lsb else '>'
+        if self.ei_class == EIClass.C32:
+            self._fmt = endian + 'I'  # 32-bit
+        else:
+            self._fmt = endian + 'Q'  # 64-bit
+            
+        # Read rest of ELF header
+        self._file.seek(0)
+        if self.ei_class == EIClass.C32:
+            self._header = self._read('16xHHIIIIIHHHHHH')
+        else:
+            self._header = self._read('16xHHIQQQIHHHHHH')
 
-        try:
-            ident = self._read("16B")
-        except struct.error:
-            raise ELFInvalid("unable to parse identification")
-        magic = bytes(ident[:4])
-        if magic != b"\x7fELF":
-            raise ELFInvalid(f"invalid magic: {magic!r}")
-
-        self.capacity = ident[4]  # Format for program header (bitness).
-        self.encoding = ident[5]  # Data structure encoding (endianness).
-
-        try:
-            # e_fmt: Format for program header.
-            # p_fmt: Format for section header.
-            # p_idx: Indexes to find p_type, p_offset, and p_filesz.
-            e_fmt, self._p_fmt, self._p_idx = {
-                (1, 1): ("<HHIIIIIHHH", "<IIIIIIII", (0, 1, 4)),  # 32-bit LSB.
-                (1, 2): (">HHIIIIIHHH", ">IIIIIIII", (0, 1, 4)),  # 32-bit MSB.
-                (2, 1): ("<HHIQQQIHHH", "<IIQQQQQQ", (0, 2, 5)),  # 64-bit LSB.
-                (2, 2): (">HHIQQQIHHH", ">IIQQQQQQ", (0, 2, 5)),  # 64-bit MSB.
-            }[(self.capacity, self.encoding)]
-        except KeyError:
-            raise ELFInvalid(
-                f"unrecognized capacity ({self.capacity}) or "
-                f"encoding ({self.encoding})"
-            )
-
-        try:
-            (
-                _,
-                self.machine,  # Architecture type.
-                _,
-                _,
-                self._e_phoff,  # Offset of program header.
-                _,
-                self.flags,  # Processor-specific flags.
-                _,
-                self._e_phentsize,  # Size of section.
-                self._e_phnum,  # Number of sections.
-            ) = self._read(e_fmt)
-        except struct.error as e:
-            raise ELFInvalid("unable to parse machine and section information") from e
-
-    def _read(self, fmt: str) -> Tuple[int, ...]:
-        return struct.unpack(fmt, self._f.read(struct.calcsize(fmt)))
+    def _read(self, fmt: str) ->Tuple[int, ...]:
+        """Read structured binary data from file."""
+        size = struct.calcsize(fmt)
+        data = self._file.read(size)
+        if len(data) != size:
+            raise ELFInvalid("Unexpected EOF")
+        return struct.unpack(fmt, data)
 
     @property
-    def interpreter(self) -> Optional[str]:
+    def interpreter(self) ->Optional[str]:
         """
         The path recorded in the ``PT_INTERP`` section header.
         """
-        for index in range(self._e_phnum):
-            self._f.seek(self._e_phoff + self._e_phentsize * index)
-            try:
-                data = self._read(self._p_fmt)
-            except struct.error:
-                continue
-            if data[self._p_idx[0]] != 3:  # Not PT_INTERP.
-                continue
-            self._f.seek(data[self._p_idx[1]])
-            return os.fsdecode(self._f.read(data[self._p_idx[2]])).strip("\0")
+        phoff = self._header[4]  # Program header offset
+        phentsize = self._header[9]  # Program header entry size
+        phnum = self._header[10]  # Number of program headers
+        
+        self._file.seek(phoff)
+        for _ in range(phnum):
+            if self.ei_class == EIClass.C32:
+                p_type, p_offset, p_vaddr, p_filesz = self._read('IIII')
+            else:
+                p_type, _, p_offset, p_vaddr, _, p_filesz = self._read('IIQQQQ')
+            
+            if p_type == 3:  # PT_INTERP
+                self._file.seek(p_offset)
+                interpreter = self._file.read(p_filesz)
+                return interpreter.rstrip(b'\x00').decode('ascii')
+        
         return None
