@@ -76,8 +76,6 @@ class Tag:
         return self._platform
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Tag):
-            return NotImplemented
 
         return (
             (self._hash == other._hash)  # Short-circuit ASAP for perf reasons.
