@@ -110,25 +110,34 @@ class Tokenizer:
         if self.check(name):
             self.read()
 
-    def check(self, name: str, *, peek: bool = False) -> bool:
+    def check(self, name: str, *, peek: bool=False) ->bool:
         """Check whether the next token has the provided name.
 
         By default, if the check succeeds, the token *must* be read before
         another check. If `peek` is set to `True`, the token is not loaded and
         would need to be checked again.
         """
-        assert (
-            self.next_token is None
-        ), f"Cannot check for {name!r}, already have {self.next_token!r}"
-        assert name in self.rules, f"Unknown token name: {name!r}"
+        if self.next_token is not None:
+            return self.next_token.name == name
 
-        expression = self.rules[name]
-
-        match = expression.match(self.source, self.position)
-        if match is None:
+        if name not in self.rules:
             return False
+
+        remaining_source = self.source[self.position:]
+        if not remaining_source:
+            return False
+
+        pattern = self.rules[name]
+        match = pattern.match(remaining_source)
+        if not match:
+            return False
+
         if not peek:
-            self.next_token = Token(name, match[0], self.position)
+            self.next_token = Token(
+                name=name,
+                text=match.group(),
+                position=self.position,
+            )
         return True
 
     def expect(self, name: str, *, expected: str) -> Token:
