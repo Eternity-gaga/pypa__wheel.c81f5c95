@@ -283,7 +283,6 @@ class WininstFileSource(ConvertSource):
 def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
     for pat in files:
         for archive in iglob(pat):
-            path = Path(archive)
             if path.suffix == ".egg":
                 if path.is_dir():
                     source: ConvertSource = EggDirectorySource(path)
@@ -318,7 +317,6 @@ def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
                 wheel_message.add_header(
                     "Root-Is-Purelib", str(source.platform == "any").lower()
                 )
-                tags = parse_tag(f"{source.pyver}-{source.abi}-{source.platform}")
                 for tag in sorted(tags, key=lambda tag: tag.interpreter):
                     wheel_message.add_header("Tag", str(tag))
 
