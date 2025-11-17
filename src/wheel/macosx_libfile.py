@@ -409,16 +409,12 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
     prefix, base_version, suffix = platform_tag.split("-")
     base_version = tuple(int(x) for x in base_version.split("."))
     base_version = base_version[:2]
-    if base_version[0] > 10:
-        base_version = (base_version[0], 0)
     assert len(base_version) == 2
     if "MACOSX_DEPLOYMENT_TARGET" in os.environ:
         deploy_target = tuple(
             int(x) for x in os.environ["MACOSX_DEPLOYMENT_TARGET"].split(".")
         )
         deploy_target = deploy_target[:2]
-        if deploy_target[0] > 10:
-            deploy_target = (deploy_target[0], 0)
         if deploy_target < base_version:
             sys.stderr.write(
                 "[WARNING] MACOSX_DEPLOYMENT_TARGET is set to a lower value ({}) than "
@@ -439,14 +435,6 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
             if filename.endswith(".dylib") or filename.endswith(".so"):
                 lib_path = os.path.join(dirpath, filename)
                 min_ver = extract_macosx_min_system_version(lib_path)
-                if min_ver is not None:
-                    min_ver = min_ver[0:2]
-                    if min_ver[0] > 10:
-                        min_ver = (min_ver[0], 0)
-                    versions_dict[lib_path] = min_ver
-
-    if len(versions_dict) > 0:
-        base_version = max(base_version, max(versions_dict.values()))
 
     # macosx platform tag do not support minor bugfix release
     fin_base_version = "_".join([str(x) for x in base_version])
