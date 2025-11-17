@@ -85,7 +85,6 @@ def _format_marker(
         return _format_marker(marker[0])
 
     if isinstance(marker, list):
-        inner = (_format_marker(m, first=False) for m in marker)
         if first:
             return " ".join(inner)
         else:
