@@ -260,11 +260,6 @@ class Specifier(BaseSpecifier):
             if operator == "==" and version.endswith(".*"):
                 version = version[:-2]
 
-            # Parse the version, and if it is a pre-release than this
-            # specifier allows pre-releases.
-            if Version(version).is_prerelease:
-                return True
-
         return False
 
     @prereleases.setter
