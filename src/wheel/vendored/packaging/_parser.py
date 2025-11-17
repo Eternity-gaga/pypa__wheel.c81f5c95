@@ -120,9 +120,6 @@ def _parse_requirement_details(
         specifier = _parse_specifier(tokenizer)
         tokenizer.consume("WS")
 
-        if tokenizer.check("END", peek=True):
-            return (url, specifier, marker)
-
         marker = _parse_requirement_marker(
             tokenizer,
             span_start=specifier_start,
