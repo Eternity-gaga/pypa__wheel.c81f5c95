@@ -254,31 +254,27 @@ def swap32(x: int) -> int:
     )
 
 
-def get_base_class_and_magic_number(
-    lib_file: BufferedIOBase,
-    seek: int | None = None,
-) -> tuple[type[ctypes.Structure], int]:
-    if seek is None:
-        seek = lib_file.tell()
-    else:
+def get_base_class_and_magic_number(lib_file: BufferedIOBase, seek: (int |
+    None)=None) ->tuple[type[ctypes.Structure], int]:
+    """TODO: Implement this function"""
+    if seek is not None:
         lib_file.seek(seek)
-    magic_number = ctypes.c_uint32.from_buffer_copy(
-        lib_file.read(ctypes.sizeof(ctypes.c_uint32))
-    ).value
-
-    # Handle wrong byte order
+    magic_bytes = lib_file.read(4)
+    magic_number = int.from_bytes(magic_bytes, byteorder='big')
+    
     if magic_number in [FAT_CIGAM, FAT_CIGAM_64, MH_CIGAM, MH_CIGAM_64]:
-        if sys.byteorder == "little":
-            BaseClass = ctypes.BigEndianStructure
-        else:
-            BaseClass = ctypes.LittleEndianStructure
-
+        # Big-endian format
+        base_class = ctypes.BigEndianStructure
+        # Swap bytes to get the actual magic number
         magic_number = swap32(magic_number)
     else:
-        BaseClass = ctypes.Structure
-
-    lib_file.seek(seek)
-    return BaseClass, magic_number
+        # Little-endian format
+        base_class = ctypes.LittleEndianStructure
+        # Read again in little-endian to confirm
+        lib_file.seek(-4, os.SEEK_CUR)
+        magic_number = int.from_bytes(lib_file.read(4), byteorder='little')
+    
+    return base_class, magic_number
 
 
 def read_data(struct_class: type[ctypes.Structure], lib_file: BufferedIOBase):
