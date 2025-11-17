@@ -41,51 +41,62 @@ class ELFFile:
     Representation of an ELF executable.
     """
 
-    def __init__(self, f: IO[bytes]) -> None:
+    def __init__(self, f: IO[bytes]) ->None:
+        """TODO: Implement this function"""
         self._f = f
-
+        # Read ELF identification
+        e_ident = f.read(16)
+        if len(e_ident) != 16 or e_ident[:4] != b'\x7fELF':
+            raise ELFInvalid("Invalid ELF magic number")
+    
+        # Parse class (32/64 bit)
+        ei_class = EIClass(e_ident[4])
+        if ei_class == EIClass.C32:
+            self._elf_fmt = "<I"  # 32-bit little-endian
+            self._p_fmt = "<IIIIIIII"
+            self._p_idx = (0, 1, 2)  # p_type, p_offset, p_filesz indices
+        elif ei_class == EIClass.C64:
+            self._elf_fmt = "<Q"  # 64-bit little-endian
+            self._p_fmt = "<IIQQQQQQ"
+            self._p_idx = (0, 2, 3)  # p_type, p_offset, p_filesz indices
+        else:
+            raise ELFInvalid(f"Invalid ELF class: {ei_class}")
+    
+        # Parse endianness
+        ei_data = EIData(e_ident[5])
+        if ei_data == EIData.Lsb:
+            self._elf_fmt = "<" + self._elf_fmt[1:]
+            self._p_fmt = "<" + self._p_fmt[1:]
+        elif ei_data == EIData.Msb:
+            self._elf_fmt = ">" + self._elf_fmt[1:]
+            self._p_fmt = ">" + self._p_fmt[1:]
+        else:
+            raise ELFInvalid(f"Invalid ELF data encoding: {ei_data}")
+    
+        # Read rest of header
+        f.seek(16)
         try:
-            ident = self._read("16B")
-        except struct.error:
-            raise ELFInvalid("unable to parse identification")
-        magic = bytes(ident[:4])
-        if magic != b"\x7fELF":
-            raise ELFInvalid(f"invalid magic: {magic!r}")
-
-        self.capacity = ident[4]  # Format for program header (bitness).
-        self.encoding = ident[5]  # Data structure encoding (endianness).
-
-        try:
-            # e_fmt: Format for program header.
-            # p_fmt: Format for section header.
-            # p_idx: Indexes to find p_type, p_offset, and p_filesz.
-            e_fmt, self._p_fmt, self._p_idx = {
-                (1, 1): ("<HHIIIIIHHH", "<IIIIIIII", (0, 1, 4)),  # 32-bit LSB.
-                (1, 2): (">HHIIIIIHHH", ">IIIIIIII", (0, 1, 4)),  # 32-bit MSB.
-                (2, 1): ("<HHIQQQIHHH", "<IIQQQQQQ", (0, 2, 5)),  # 64-bit LSB.
-                (2, 2): (">HHIQQQIHHH", ">IIQQQQQQ", (0, 2, 5)),  # 64-bit MSB.
-            }[(self.capacity, self.encoding)]
-        except KeyError:
-            raise ELFInvalid(
-                f"unrecognized capacity ({self.capacity}) or "
-                f"encoding ({self.encoding})"
-            )
-
-        try:
-            (
-                _,
-                self.machine,  # Architecture type.
-                _,
-                _,
-                self._e_phoff,  # Offset of program header.
-                _,
-                self.flags,  # Processor-specific flags.
-                _,
-                self._e_phentsize,  # Size of section.
-                self._e_phnum,  # Number of sections.
-            ) = self._read(e_fmt)
+            (self._e_type,
+             self._e_machine,
+             self._e_version,
+             self._e_entry,
+             self._e_phoff,
+             self._e_shoff,
+             self._e_flags,
+             self._e_ehsize,
+             self._e_phentsize,
+             self._e_phnum,
+             self._e_shentsize,
+             self._e_shnum,
+             self._e_shstrndx) = self._read(self._elf_fmt[0] + "HHIIIIIHHHHHH")
         except struct.error as e:
-            raise ELFInvalid("unable to parse machine and section information") from e
+            raise ELFInvalid(f"Invalid ELF header: {e}")
+    
+        # Validate machine type
+        try:
+            EMachine(self._e_machine)
+        except ValueError:
+            raise ELFInvalid(f"Unsupported machine type: {self._e_machine}")
 
     def _read(self, fmt: str) -> Tuple[int, ...]:
         return struct.unpack(fmt, self._f.read(struct.calcsize(fmt)))
