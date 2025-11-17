@@ -135,7 +135,7 @@ def generate_requirements(
                 condition = "(" + condition + ") and "
             condition += f"extra == '{extra}'"
 
-        if condition:
+        if condition or not extra:
             condition = " ; " + condition
 
         for new_req in convert_requirements(depends):
