@@ -367,94 +367,51 @@ class bdist_wheel(Command):
         return tag
 
     def run(self):
-        build_scripts = self.reinitialize_command("build_scripts")
-        build_scripts.executable = "python"
-        build_scripts.force = True
-
-        build_ext = self.reinitialize_command("build_ext")
-        build_ext.inplace = False
-
+        """Create a wheel distribution"""
         if not self.skip_build:
             self.run_command("build")
 
-        install = self.reinitialize_command("install", reinit_subcommands=True)
-        install.root = self.bdist_dir
-        install.compile = False
-        install.skip_build = self.skip_build
-        install.warn_dir = False
+        build_cmd = self.get_finalized_command("build")
+        build_cmd.ensure_finalized()
 
-        # A wheel without setuptools scripts is more cross-platform.
-        # Use the (undocumented) `no_ep` option to setuptools'
-        # install_scripts command to avoid creating entry point scripts.
-        install_scripts = self.reinitialize_command("install_scripts")
-        install_scripts.no_ep = True
+        egg_info = self.distribution.get_command_obj("egg_info")
+        egg_info.ensure_finalized()
 
-        # Use a custom scheme for the archive, because we have to decide
-        # at installation time which scheme to use.
-        for key in ("headers", "scripts", "data", "purelib", "platlib"):
-            setattr(install, "install_" + key, os.path.join(self.data_dir, key))
+        self.egg2dist(egg_info.egg_info, os.path.join(self.bdist_dir, self.data_dir))
 
-        basedir_observed = ""
+        distinfo_dir = os.path.join(self.bdist_dir, self.data_dir)
+        wheelfile_path = os.path.join(distinfo_dir, "WHEEL")
+        if not os.path.exists(wheelfile_path):
+            self.write_wheelfile(distinfo_dir)
 
-        if os.name == "nt":
-            # win32 barfs if any of these are ''; could be '.'?
-            # (distutils.command.install:change_roots bug)
-            basedir_observed = os.path.normpath(os.path.join(self.data_dir, ".."))
-            self.install_libbase = self.install_lib = basedir_observed
+        wv = "-".join(self.get_tag())
+        if self.build_number:
+            wv += "-" + self.build_number
 
-        setattr(
-            install,
-            "install_purelib" if self.root_is_pure else "install_platlib",
-            basedir_observed,
-        )
-
-        log.info(f"installing to {self.bdist_dir}")
-
-        self.run_command("install")
-
-        impl_tag, abi_tag, plat_tag = self.get_tag()
-        archive_basename = f"{self.wheel_dist_name}-{impl_tag}-{abi_tag}-{plat_tag}"
-        if not self.relative:
-            archive_root = self.bdist_dir
+        wheel_name = f"{self.wheel_dist_name}-{wv}.whl"
+        if self.dist_dir:
+            wheel_path = os.path.join(self.dist_dir, wheel_name)
         else:
-            archive_root = os.path.join(
-                self.bdist_dir, self._ensure_relative(install.install_base)
-            )
+            wheel_path = os.path.join("dist", wheel_name)
 
-        self.set_undefined_options("install_egg_info", ("target", "egginfo_dir"))
-        distinfo_dirname = (
-            f"{safer_name(self.distribution.get_name())}-"
-            f"{safer_version(self.distribution.get_version())}.dist-info"
-        )
-        distinfo_dir = os.path.join(self.bdist_dir, distinfo_dirname)
-        self.egg2dist(self.egginfo_dir, distinfo_dir)
+        if os.path.exists(wheel_path):
+            os.unlink(wheel_path)
 
-        self.write_wheelfile(distinfo_dir)
+        log.info(f"creating {wheel_path}")
 
-        # Make the archive
-        if not os.path.exists(self.dist_dir):
-            os.makedirs(self.dist_dir)
-
-        wheel_path = os.path.join(self.dist_dir, archive_basename + ".whl")
         with WheelFile(wheel_path, "w", self.compression) as wf:
-            wf.write_files(archive_root)
-
-        # Add to 'Distribution.dist_files' so that the "upload" command works
-        getattr(self.distribution, "dist_files", []).append(
-            (
-                "bdist_wheel",
-                "{}.{}".format(*sys.version_info[:2]),  # like 3.7
-                wheel_path,
-            )
-        )
+            for root, dirs, files in os.walk(self.bdist_dir):
+                for filename in files:
+                    file_path = os.path.join(root, filename)
+                    arcname = os.path.relpath(file_path, self.bdist_dir)
+                    if self.relative:
+                        arcname = self._ensure_relative(arcname)
+                    wf.write(file_path, arcname)
 
         if not self.keep_temp:
             log.info(f"removing {self.bdist_dir}")
             if not self.dry_run:
-                if sys.version_info < (3, 12):
-                    rmtree(self.bdist_dir, onerror=remove_readonly)
-                else:
-                    rmtree(self.bdist_dir, onexc=remove_readonly_exc)
+                rmtree(self.bdist_dir, onerror=remove_readonly)
 
     def write_wheelfile(
         self, wheelfile_base: str, generator: str = f"bdist_wheel ({wheel_version})"
