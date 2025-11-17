@@ -480,12 +480,11 @@ class bdist_wheel(Command):
         with open(wheelfile_path, "wb") as f:
             BytesGenerator(f, maxheaderlen=0).flatten(msg)
 
-    def _ensure_relative(self, path: str) -> str:
-        # copied from dir_util, deleted
-        drive, path = os.path.splitdrive(path)
-        if path[0:1] == os.sep:
-            path = drive + path[1:]
-        return path
+    def _ensure_relative(self, path: str) ->str:
+        """Convert an absolute path to a relative path."""
+        if not os.path.isabs(path):
+            return path
+        return os.path.relpath(path)
 
     @property
     def license_paths(self) -> Iterable[str]:
