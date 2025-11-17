@@ -45,8 +45,6 @@ def _get_musl_version(executable: str) -> Optional[_MuslVersion]:
             ld = ELFFile(f).interpreter
     except (OSError, TypeError, ValueError):
         return None
-    if ld is None or "musl" not in ld:
-        return None
     proc = subprocess.run([ld], stderr=subprocess.PIPE, text=True)
     return _parse_musl_version(proc.stderr)
 
