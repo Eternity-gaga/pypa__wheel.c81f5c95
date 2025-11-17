@@ -103,7 +103,8 @@ class ConvertSource(metaclass=ABCMeta):
     metadata: Message
 
     @property
-    def dist_info_dir(self) -> str:
+    def dist_info_dir(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.name}-{self.version}.dist-info"
 
     @abstractmethod
