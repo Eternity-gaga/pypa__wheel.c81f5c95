@@ -35,7 +35,13 @@ def yield_lines(iterable: Iterable[str]) -> Iterator[str]:
     >>> list(yield_lines(['foo\nbar', 'baz', 'bing\n\n\n']))
     ['foo', 'bar', 'baz', 'bing']
     """
-    return itertools.chain.from_iterable(map(yield_lines, iterable))
+    for item in iterable:
+        if isinstance(item, str):
+            for line in item.splitlines():
+                if line and not line.startswith('#'):
+                    yield line
+        else:
+            yield from yield_lines(item)
 
 
 @yield_lines.register(str)
