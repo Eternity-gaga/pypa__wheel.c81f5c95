@@ -627,7 +627,7 @@ class Specifier(BaseSpecifier):
 _prefix_regex = re.compile(r"^([0-9]+)((?:a|b|c|rc)[0-9]+)$")
 
 
-def _version_split(version: str) -> List[str]:
+def _version_split(version: str) ->List[str]:
     """Split version into components.
 
     The split components are intended for version comparison. The logic does
@@ -636,15 +636,9 @@ def _version_split(version: str) -> List[str]:
     version string.
     """
     result: List[str] = []
-
-    epoch, _, rest = version.rpartition("!")
-    result.append(epoch or "0")
-
-    for item in rest.split("."):
-        match = _prefix_regex.search(item)
-        if match:
-            result.extend(match.groups())
-        else:
+    for item in re.split(r"[\.-]", version):
+        item = item.strip()
+        if item:
             result.append(item)
     return result
 
