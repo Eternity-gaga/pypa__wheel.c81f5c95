@@ -63,8 +63,11 @@ def _is_32bit_interpreter() -> bool:
     return struct.calcsize("P") == 4
 
 
-def python_tag() -> str:
-    return f"py{sys.version_info[0]}"
+def python_tag() ->str:
+    """Return the Python implementation compatibility tag"""
+    if sys.version_info[0] == 2:
+        return "py2"
+    return "py3"
 
 
 def get_platform(archive_root: str | None) -> str:
