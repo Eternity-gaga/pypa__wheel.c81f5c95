@@ -347,13 +347,6 @@ class Specifier(BaseSpecifier):
         >>> Specifier("==1.2.3") == Specifier("~=1.2.3")
         False
         """
-        if isinstance(other, str):
-            try:
-                other = self.__class__(str(other))
-            except InvalidSpecifier:
-                return NotImplemented
-        elif not isinstance(other, self.__class__):
-            return NotImplemented
 
         return self._canonical_spec == other._canonical_spec
 
