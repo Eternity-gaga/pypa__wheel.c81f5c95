@@ -42,16 +42,11 @@ def safe_name(name: str) -> str:
     return re.sub("[^A-Za-z0-9.]+", "-", name)
 
 
-def safe_version(version: str) -> str:
+def safe_version(version: str) ->str:
     """
     Convert an arbitrary string to a standard version string
     """
-    try:
-        # normalize the version
-        return str(_packaging_version.Version(version))
-    except _packaging_version.InvalidVersion:
-        version = version.replace(" ", ".")
-        return re.sub("[^A-Za-z0-9.]+", "-", version)
+    return re.sub("[^A-Za-z0-9.]+", "-", version)
 
 
 setuptools_major_version = int(setuptools.__version__.split(".")[0])
