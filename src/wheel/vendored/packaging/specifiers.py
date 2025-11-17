@@ -46,6 +46,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         Returns the str representation of this Specifier-like object. This
         should be representative of the Specifier itself.
         """
+        return ""
 
     @abc.abstractmethod
     def __hash__(self) -> int:
