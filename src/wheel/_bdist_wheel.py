@@ -111,7 +111,7 @@ def get_abi_tag() -> str | None:
     if not soabi and impl in ("cp", "pp") and hasattr(sys, "maxunicode"):
         d = ""
         m = ""
-        u = ""
+        u = "u"
         if get_flag("Py_DEBUG", hasattr(sys, "gettotalrefcount"), warn=(impl == "cp")):
             d = "d"
 
@@ -124,13 +124,10 @@ def get_abi_tag() -> str | None:
 
         abi = f"{impl}{tags.interpreter_version()}{d}{m}{u}"
     elif soabi and impl == "cp" and soabi.startswith("cpython"):
-        # non-Windows
         abi = "cp" + soabi.split("-")[1]
     elif soabi and impl == "cp" and soabi.startswith("cp"):
-        # Windows
         abi = soabi.split("-")[0]
     elif soabi and impl == "pp":
-        # we want something like pypy36-pp73
         abi = "-".join(soabi.split("-")[:2])
         abi = abi.replace(".", "_").replace("-", "_")
     elif soabi and impl == "graalpy":
