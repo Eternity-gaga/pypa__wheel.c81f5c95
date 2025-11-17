@@ -148,7 +148,7 @@ def _glibc_version_string() -> Optional[str]:
     return _glibc_version_string_confstr() or _glibc_version_string_ctypes()
 
 
-def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
+def _parse_glibc_version(version_str: str) ->Tuple[int, int]:
     """Parse glibc version.
 
     We use a regexp instead of str.split because we want to discard any
@@ -156,15 +156,10 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
     in patched/forked versions of glibc (e.g. Linaro's version of glibc
     uses version strings like "2.20-2014.11"). See gh-3588.
     """
-    m = re.match(r"(?P<major>[0-9]+)\.(?P<minor>[0-9]+)", version_str)
-    if not m:
-        warnings.warn(
-            f"Expected glibc version with 2 components major.minor,"
-            f" got: {version_str}",
-            RuntimeWarning,
-        )
-        return -1, -1
-    return int(m.group("major")), int(m.group("minor"))
+    match = re.match(r"(?P<major>\d+)\.(?P<minor>\d+)", version_str)
+    if not match:
+        raise ValueError(f"Invalid glibc version format: {version_str}")
+    return (int(match.group("major")), int(match.group("minor")))
 
 
 @functools.lru_cache
