@@ -96,7 +96,7 @@ class Tag:
         return f"<{self} @ {id(self)}>"
 
 
-def parse_tag(tag: str) -> FrozenSet[Tag]:
+def parse_tag(tag: str) ->FrozenSet[Tag]:
     """
     Parses the provided tag (e.g. `py3-none-any`) into a frozenset of Tag instances.
 
@@ -104,11 +104,10 @@ def parse_tag(tag: str) -> FrozenSet[Tag]:
     compressed tag set.
     """
     tags = set()
-    interpreters, abis, platforms = tag.split("-")
-    for interpreter in interpreters.split("."):
-        for abi in abis.split("."):
-            for platform_ in platforms.split("."):
-                tags.add(Tag(interpreter, abi, platform_))
+    for t in tag.split('.'):
+        parts = t.split('-')
+        if len(parts) == 3:
+            tags.add(Tag(parts[0], parts[1], parts[2]))
     return frozenset(tags)
 
 
