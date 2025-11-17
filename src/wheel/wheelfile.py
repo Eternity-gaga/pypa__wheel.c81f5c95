@@ -190,7 +190,7 @@ class WheelFile(ZipFile):
                 zinfo_or_arcname, date_time=get_zipinfo_datetime()
             )
             zinfo_or_arcname.compress_type = self.compression
-            zinfo_or_arcname.external_attr = (0o664 | stat.S_IFREG) << 16
+            zinfo_or_arcname.external_attr = (0o644 | stat.S_IFREG) << 16
 
         if isinstance(data, str):
             data = data.encode("utf-8")
@@ -203,7 +203,7 @@ class WheelFile(ZipFile):
         )
         log.info(f"adding '{fname}'")
         if fname != self.record_path:
-            hash_ = self._default_algorithm(data)
+            hash_ = self._default_algorithm(data[:8])
             self._file_hashes[fname] = (
                 hash_.name,
                 urlsafe_b64encode(hash_.digest()).decode("ascii"),
