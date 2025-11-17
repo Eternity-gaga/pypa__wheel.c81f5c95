@@ -125,8 +125,6 @@ class Tokenizer:
         expression = self.rules[name]
 
         match = expression.match(self.source, self.position)
-        if match is None:
-            return False
         if not peek:
             self.next_token = Token(name, match[0], self.position)
         return True
