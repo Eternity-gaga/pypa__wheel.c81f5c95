@@ -227,8 +227,6 @@ class Marker:
         return hash((self.__class__.__name__, str(self)))
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Marker):
-            return NotImplemented
 
         return str(self) == str(other)
 
