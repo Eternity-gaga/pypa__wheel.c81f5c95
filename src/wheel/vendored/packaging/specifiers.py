@@ -547,10 +547,6 @@ class Specifier(BaseSpecifier):
         if prereleases is None:
             prereleases = self.prereleases
 
-        # Normalize item to a Version, this allows us to have a shortcut for
-        # "2.0" in Specifier(">=2")
-        normalized_item = _coerce_version(item)
-
         # Determine if we should be supporting prereleases in this specifier
         # or not, if we do not support prereleases than we can short circuit
         # logic if this version is a prereleases.
