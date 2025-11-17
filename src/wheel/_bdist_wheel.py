@@ -255,47 +255,39 @@ class bdist_wheel(Command):
         self.plat_name_supplied = False
 
     def finalize_options(self):
+        """Finalize and validate the options set during initialization"""
         if self.bdist_dir is None:
-            bdist_base = self.get_finalized_command("bdist").bdist_base
-            self.bdist_dir = os.path.join(bdist_base, "wheel")
-
-        egg_info = self.distribution.get_command_obj("egg_info")
-        egg_info.ensure_finalized()  # needed for correct `wheel_dist_name`
+            bdist_base = self.get_finalized_command('bdist').bdist_base
+            self.bdist_dir = os.path.join(bdist_base, 'wheel')
 
         self.data_dir = self.wheel_dist_name + ".data"
         self.plat_name_supplied = self.plat_name is not None
 
+        if self.plat_name is None:
+            self.plat_name = get_platform(None)
+
+        if self.dist_dir is None:
+            self.dist_dir = "dist"
+
         try:
             self.compression = self.supported_compressions[self.compression]
         except KeyError:
-            raise ValueError(f"Unsupported compression: {self.compression}") from None
-
-        need_options = ("dist_dir", "plat_name", "skip_build")
-
-        self.set_undefined_options("bdist", *zip(need_options, need_options))
-
-        self.root_is_pure = not (
-            self.distribution.has_ext_modules() or self.distribution.has_c_libraries()
-        )
-
-        if self.py_limited_api and not re.match(
-            PY_LIMITED_API_PATTERN, self.py_limited_api
-        ):
-            raise ValueError(f"py-limited-api must match '{PY_LIMITED_API_PATTERN}'")
-
-        # Support legacy [wheel] section for setting universal
-        wheel = self.distribution.get_option_dict("wheel")
-        if "universal" in wheel:
-            # please don't define this in your global configs
-            log.warning(
-                "The [wheel] section is deprecated. Use [bdist_wheel] instead.",
+            raise ValueError(
+                f"Unsupported compression: {self.compression}. "
+                f"Must be one of: {', '.join(self.supported_compressions)}"
             )
-            val = wheel["universal"][1].strip()
-            if val.lower() in ("1", "true", "yes"):
-                self.universal = True
 
-        if self.build_number is not None and not self.build_number[:1].isdigit():
-            raise ValueError("Build tag (build-number) must start with a digit.")
+        if self.root_is_pure is None:
+            self.root_is_pure = (
+                not self.distribution.has_ext_modules()
+                and not self.distribution.has_c_libraries()
+            )
+
+        if self.py_limited_api and not re.fullmatch(PY_LIMITED_API_PATTERN, self.py_limited_api):
+            raise ValueError("py-limited-api must match '%s'" % PY_LIMITED_API_PATTERN)
+
+        if self.build_number is not None and not self.build_number.isdigit():
+            raise ValueError("Build tag (build-number) must be digits only")
 
     @property
     def wheel_dist_name(self):
