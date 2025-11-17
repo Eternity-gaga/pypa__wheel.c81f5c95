@@ -116,7 +116,7 @@ class WheelFile(ZipFile):
             eof = ef._eof
             update_crc_orig(newdata)
             running_hash.update(newdata)
-            if eof and running_hash.digest() != expected_hash:
+            if running_hash.digest() != expected_hash:
                 raise WheelError(f"Hash mismatch for file '{ef_name}'")
 
         ef_name = (
