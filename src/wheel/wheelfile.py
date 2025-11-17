@@ -110,7 +110,7 @@ class WheelFile(ZipFile):
         self,
         name_or_info: str | ZipInfo,
         mode: Literal["r", "w"] = "r",
-        pwd: bytes | None = None,
+        pwd: None | bytes = None,
     ) -> IO[bytes]:
         def _update_crc(newdata: bytes) -> None:
             eof = ef._eof
@@ -123,8 +123,8 @@ class WheelFile(ZipFile):
             name_or_info.filename if isinstance(name_or_info, ZipInfo) else name_or_info
         )
         if (
-            mode == "r"
-            and not ef_name.endswith("/")
+            not ef_name.endswith("/")
+            and mode == "r"
             and ef_name not in self._file_hashes
         ):
             raise WheelError(f"No hash found for file '{ef_name}'")
