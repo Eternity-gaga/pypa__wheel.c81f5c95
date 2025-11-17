@@ -92,18 +92,13 @@ class Tokenizer:
     matches.
     """
 
-    def __init__(
-        self,
-        source: str,
-        *,
-        rules: "Dict[str, Union[str, re.Pattern[str]]]",
-    ) -> None:
+    def __init__(self, source: str, *, rules:
+        'Dict[str, Union[str, re.Pattern[str]]]') ->None:
+        """TODO: Implement this function"""
         self.source = source
-        self.rules: Dict[str, re.Pattern[str]] = {
-            name: re.compile(pattern) for name, pattern in rules.items()
-        }
-        self.next_token: Optional[Token] = None
+        self.rules = rules
         self.position = 0
+        self.next_token = None
 
     def consume(self, name: str) -> None:
         """Move beyond provided token name, if at current position."""
