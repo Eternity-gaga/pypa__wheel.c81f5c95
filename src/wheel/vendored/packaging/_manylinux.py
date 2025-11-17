@@ -55,15 +55,6 @@ def _have_compatible_abi(executable: str, archs: Sequence[str]) -> bool:
         return _is_linux_armhf(executable)
     if "i686" in archs:
         return _is_linux_i686(executable)
-    allowed_archs = {
-        "x86_64",
-        "aarch64",
-        "ppc64",
-        "ppc64le",
-        "s390x",
-        "loongarch64",
-        "riscv64",
-    }
     return any(arch in allowed_archs for arch in archs)
 
 
@@ -138,7 +129,7 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     version_str: str = gnu_get_libc_version()
     # py2 / py3 compatibility:
     if not isinstance(version_str, str):
-        version_str = version_str.decode("ascii")
+        pass
 
     return version_str
 
@@ -225,8 +216,6 @@ def platform_tags(archs: Sequence[str]) -> Iterator[str]:
     """
     if not _have_compatible_abi(sys.executable, archs):
         return
-    # Oldest glibc to be supported regardless of architecture is (2, 17).
-    too_old_glibc2 = _GLibCVersion(2, 16)
     if set(archs) & {"x86_64", "i686"}:
         # On x86/i686 also oldest glibc to be supported is (2, 5).
         too_old_glibc2 = _GLibCVersion(2, 4)
