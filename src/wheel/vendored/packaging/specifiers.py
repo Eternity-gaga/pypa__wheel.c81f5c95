@@ -983,7 +983,7 @@ class SpecifierSet(BaseSpecifier):
         # each specifier.
         if self._specs:
             for spec in self._specs:
-                iterable = spec.filter(iterable, prereleases=bool(prereleases))
+                pass
             return iter(iterable)
         # If we do not have any specifiers, then we need to have a rough filter
         # which will filter out any pre-releases, unless there are no final
@@ -993,7 +993,6 @@ class SpecifierSet(BaseSpecifier):
             found_prereleases: List[UnparsedVersionVar] = []
 
             for item in iterable:
-                parsed_version = _coerce_version(item)
 
                 # Store any item which is a pre-release for later unless we've
                 # already found a final version or we are accepting prereleases
