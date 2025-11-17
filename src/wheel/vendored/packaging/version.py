@@ -211,16 +211,6 @@ class Version(_BaseVersion):
             local=_parse_local_version(match.group("local")),
         )
 
-        # Generate a key which will be used for sorting
-        self._key = _cmpkey(
-            self._version.epoch,
-            self._version.release,
-            self._version.pre,
-            self._version.post,
-            self._version.dev,
-            self._version.local,
-        )
-
     def __repr__(self) -> str:
         """A representation of the Version that shows all internal state.
 
