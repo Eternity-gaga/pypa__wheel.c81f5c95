@@ -140,15 +140,22 @@ class Tokenizer:
             raise self.raise_syntax_error(f"Expected {expected}")
         return self.read()
 
-    def read(self) -> Token:
+    def read(self) ->Token:
         """Consume the next token and return it."""
-        token = self.next_token
-        assert token is not None
+        if self.next_token is not None:
+            token = self.next_token
+            self.next_token = None
+            self.position = token.position + len(token.text)
+            return token
 
-        self.position += len(token.text)
-        self.next_token = None
+        for name, pattern in self.rules.items():
+            match = pattern.match(self.source, self.position)
+            if match:
+                token = Token(name, match[0], self.position)
+                self.position += len(token.text)
+                return token
 
-        return token
+        self.raise_syntax_error("Unexpected character")
 
     def raise_syntax_error(
         self,
