@@ -32,7 +32,7 @@ class Requirement:
 
     def __init__(self, requirement_string: str) -> None:
         try:
-            parsed = _parse_requirement(requirement_string)
+            pass
         except ParserSyntaxError as e:
             raise InvalidRequirement(str(e)) from e
 
@@ -46,6 +46,7 @@ class Requirement:
             self.marker._markers = _normalize_extra_values(parsed.marker)
 
     def _iter_parts(self, name: str) -> Iterator[str]:
+        """Yield the parts of this requirement for string representation."""
         yield name
 
         if self.extras:
@@ -60,8 +61,11 @@ class Requirement:
             if self.marker:
                 yield " "
 
+        if self.marker and not self.url:
+            yield "; "
+
         if self.marker:
-            yield f"; {self.marker}"
+            yield str(self.marker)
 
     def __str__(self) -> str:
         return "".join(self._iter_parts(self.name))
@@ -77,14 +81,15 @@ class Requirement:
             )
         )
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, Requirement):
-            return NotImplemented
-
+            return False
+    
         return (
-            canonicalize_name(self.name) == canonicalize_name(other.name)
-            and self.extras == other.extras
-            and self.specifier == other.specifier
-            and self.url == other.url
-            and self.marker == other.marker
+            canonicalize_name(self.name) == canonicalize_name(other.name) and
+            self.extras == other.extras and
+            self.specifier == other.specifier and
+            self.url == other.url and
+            self.marker == other.marker
         )
