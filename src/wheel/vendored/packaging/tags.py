@@ -80,10 +80,10 @@ class Tag:
             return NotImplemented
 
         return (
-            (self._hash == other._hash)  # Short-circuit ASAP for perf reasons.
-            and (self._platform == other._platform)
+            (self._platform == other._platform)
             and (self._abi == other._abi)
             and (self._interpreter == other._interpreter)
+            and (self._hash == other._hash)
         )
 
     def __hash__(self) -> int:
