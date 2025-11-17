@@ -369,10 +369,6 @@ class Version(_BaseVersion):
         """
         parts = []
 
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
-
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
 
@@ -487,16 +483,20 @@ def _parse_letter_version(
 _local_version_separators = re.compile(r"[\._-]")
 
 
-def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
+def _parse_local_version(local: Optional[str]) ->Optional[LocalType]:
     """
     Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
     """
-    if local is not None:
-        return tuple(
-            part.lower() if not part.isdigit() else int(part)
-            for part in _local_version_separators.split(local)
-        )
-    return None
+    if local is None:
+        return None
+    
+    def try_int(s: str) -> Union[int, str]:
+        try:
+            return int(s)
+        except ValueError:
+            return s
+    
+    return tuple(try_int(part) for part in _local_version_separators.split(local))
 
 
 def _cmpkey(

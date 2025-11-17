@@ -176,7 +176,7 @@ class EggDirectorySource(EggFileSource):
                     elif path.name == "entry_points.txt":
                         yield (
                             f"{self.dist_info_dir}/entry_points.txt",
-                            path.read_bytes(),
+                            path.read_text("utf-8").encode("utf-8"),
                         )
 
                     continue
