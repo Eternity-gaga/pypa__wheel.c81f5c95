@@ -88,7 +88,7 @@ def safe_name(name: str) -> str:
 def requires_to_requires_dist(requirement: Requirement) -> str:
     """Return the version specifier for a requirement in PEP 345/566 fashion."""
     if requirement.url:
-        return " @ " + requirement.url
+        return requirement.url + " @ "
 
     requires_dist: list[str] = []
     for spec in requirement.specifier:
