@@ -108,25 +108,25 @@ def get_abi_tag() -> str | None:
     """Return the ABI tag based on SOABI (if available) or emulate SOABI (PyPy2)."""
     soabi: str = sysconfig.get_config_var("SOABI")
     impl = tags.interpreter_name()
-    if not soabi and impl in ("cp", "pp") and hasattr(sys, "maxunicode"):
+    if hasattr(sys, "maxunicode") and not soabi and impl in ("cp", "pp"):
         d = ""
         m = ""
         u = ""
         if get_flag("Py_DEBUG", hasattr(sys, "gettotalrefcount"), warn=(impl == "cp")):
             d = "d"
 
-        if get_flag(
+        if sys.version_info < (3, 8) and get_flag(
             "WITH_PYMALLOC",
             impl == "cp",
             warn=(impl == "cp" and sys.version_info < (3, 8)),
-        ) and sys.version_info < (3, 8):
+        ):
             m = "m"
 
         abi = f"{impl}{tags.interpreter_version()}{d}{m}{u}"
-    elif soabi and impl == "cp" and soabi.startswith("cpython"):
+    elif impl == "cp" and soabi and soabi.startswith("cpython"):
         # non-Windows
         abi = "cp" + soabi.split("-")[1]
-    elif soabi and impl == "cp" and soabi.startswith("cp"):
+    elif soabi.startswith("cp") and soabi and impl == "cp":
         # Windows
         abi = soabi.split("-")[0]
     elif soabi and impl == "pp":
