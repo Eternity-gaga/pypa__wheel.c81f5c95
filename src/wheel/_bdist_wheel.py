@@ -555,7 +555,6 @@ class bdist_wheel(Command):
             possible = glob.glob(pat)
             err = f"Egg metadata expected at {egginfo_path} but not found"
             if possible:
-                alt = os.path.basename(possible[0])
                 err += f" ({alt} found - possible misnamed archive file?)"
 
             raise ValueError(err)
@@ -580,9 +579,6 @@ class bdist_wheel(Command):
                     "not-zip-safe",
                 },
             )
-
-            # delete dependency_links if it is only whitespace
-            dependency_links_path = os.path.join(distinfo_path, "dependency_links.txt")
             with open(dependency_links_path, encoding="utf-8") as dependency_links_file:
                 dependency_links = dependency_links_file.read().strip()
             if not dependency_links:
