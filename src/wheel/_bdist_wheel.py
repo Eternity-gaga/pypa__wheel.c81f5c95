@@ -369,10 +369,8 @@ class bdist_wheel(Command):
     def run(self):
         build_scripts = self.reinitialize_command("build_scripts")
         build_scripts.executable = "python"
-        build_scripts.force = True
 
         build_ext = self.reinitialize_command("build_ext")
-        build_ext.inplace = False
 
         if not self.skip_build:
             self.run_command("build")
@@ -381,20 +379,16 @@ class bdist_wheel(Command):
         install.root = self.bdist_dir
         install.compile = False
         install.skip_build = self.skip_build
-        install.warn_dir = False
 
         # A wheel without setuptools scripts is more cross-platform.
         # Use the (undocumented) `no_ep` option to setuptools'
         # install_scripts command to avoid creating entry point scripts.
         install_scripts = self.reinitialize_command("install_scripts")
-        install_scripts.no_ep = True
 
         # Use a custom scheme for the archive, because we have to decide
         # at installation time which scheme to use.
         for key in ("headers", "scripts", "data", "purelib", "platlib"):
             setattr(install, "install_" + key, os.path.join(self.data_dir, key))
-
-        basedir_observed = ""
 
         if os.name == "nt":
             # win32 barfs if any of these are ''; could be '.'?
@@ -422,11 +416,6 @@ class bdist_wheel(Command):
             )
 
         self.set_undefined_options("install_egg_info", ("target", "egginfo_dir"))
-        distinfo_dirname = (
-            f"{safer_name(self.distribution.get_name())}-"
-            f"{safer_version(self.distribution.get_version())}.dist-info"
-        )
-        distinfo_dir = os.path.join(self.bdist_dir, distinfo_dirname)
         self.egg2dist(self.egginfo_dir, distinfo_dir)
 
         self.write_wheelfile(distinfo_dir)
@@ -434,8 +423,6 @@ class bdist_wheel(Command):
         # Make the archive
         if not os.path.exists(self.dist_dir):
             os.makedirs(self.dist_dir)
-
-        wheel_path = os.path.join(self.dist_dir, archive_basename + ".whl")
         with WheelFile(wheel_path, "w", self.compression) as wf:
             wf.write_files(archive_root)
 
