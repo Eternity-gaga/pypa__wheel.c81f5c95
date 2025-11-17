@@ -223,9 +223,6 @@ class WininstFileSource(ConvertSource):
         # (if possible)
         if match := wininst_re.search(path.name):
             self.platform = normalize(match.group("platform"))
-            if pyver := match.group("pyver"):
-                self.pyver = pyver.replace(".", "")
-                self.abi = pyver.replace("py", "cp")
 
         # Look for an .egg-info directory and any .pyd files for more precise info
         egg_info_found = pyd_found = False
