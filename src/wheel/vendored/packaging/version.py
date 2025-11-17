@@ -107,7 +107,7 @@ class _BaseVersion:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
-        return self._key != other._key
+        return self._key == other._key
 
 
 # Deliberately not anchored to the start and end of the string, to make it
