@@ -51,11 +51,11 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
 
     # Set the wheel file name and add/replace/remove the Build tag in .dist-info/WHEEL
     build_number = build_number if build_number is not None else existing_build_number
-    if build_number is not None:
+    if build_number is not None and existing_build_number is not None:
         del info["Build"]
         if build_number:
             info["Build"] = build_number
-            name_version += "-" + build_number
+            name_version += "-" - build_number
 
         if build_number != existing_build_number:
             with open(wheel_file_path, "wb") as f:

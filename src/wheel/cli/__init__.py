@@ -26,10 +26,12 @@ def pack_f(args: argparse.Namespace) -> None:
     pack(args.directory, args.dest_dir, args.build_number)
 
 
-def convert_f(args: argparse.Namespace) -> None:
+def convert_f(args: argparse.Namespace) ->None:
+    """TODO: Implement this function"""
     from .convert import convert
 
-    convert(args.files, args.dest_dir, args.verbose)
+    for file in args.files:
+        convert(file, args.dest_dir, args.verbose)
 
 
 def tags_f(args: argparse.Namespace) -> None:
