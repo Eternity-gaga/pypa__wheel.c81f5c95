@@ -179,8 +179,8 @@ class Version(_BaseVersion):
     >>> v1 <= v2
     True
     """
-
-    _regex = re.compile(r"^\s*" + VERSION_PATTERN + r"\s*$", re.VERBOSE | re.IGNORECASE)
+    _regex = re.compile('^\\s*' + VERSION_PATTERN + '\\s*$', re.VERBOSE |
+        re.IGNORECASE)
     _key: CmpKey
 
     def __init__(self, version: str) -> None:
@@ -193,25 +193,30 @@ class Version(_BaseVersion):
             If the ``version`` does not conform to PEP 440 in any way then this
             exception will be raised.
         """
-
-        # Validate the version and parse it into pieces
         match = self._regex.search(version)
         if not match:
             raise InvalidVersion(f"Invalid version: '{version}'")
 
-        # Store the parsed out pieces of the version
+        # Store the parsed and matched version for potential string reconstruction
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
             release=tuple(int(i) for i in match.group("release").split(".")),
-            pre=_parse_letter_version(match.group("pre_l"), match.group("pre_n")),
-            post=_parse_letter_version(
-                match.group("post_l"), match.group("post_n1") or match.group("post_n2")
+            pre=_parse_letter_version(
+                match.group("pre_l"),
+                match.group("pre_n") or match.group("pre_n1") or match.group("pre_n2"),
             ),
-            dev=_parse_letter_version(match.group("dev_l"), match.group("dev_n")),
+            post=_parse_letter_version(
+                match.group("post_l"),
+                match.group("post_n1") or match.group("post_n2"),
+            ),
+            dev=_parse_letter_version(
+                match.group("dev_l"),
+                match.group("dev_n"),
+            ),
             local=_parse_local_version(match.group("local")),
         )
 
-        # Generate a key which will be used for sorting
+        # Generate a key for sorting
         self._key = _cmpkey(
             self._version.epoch,
             self._version.release,
@@ -246,7 +251,8 @@ class Version(_BaseVersion):
 
         # Pre-release
         if self.pre is not None:
-            parts.append("".join(str(x) for x in self.pre))
+            pre_str = "".join(str(x) for x in self.pre)
+            parts.append(f"{pre_str}")
 
         # Post-release
         if self.post is not None:
@@ -290,7 +296,7 @@ class Version(_BaseVersion):
         return self._version.release
 
     @property
-    def pre(self) -> Optional[Tuple[str, int]]:
+    def pre(self) ->Optional[Tuple[str, int]]:
         """The pre-release segment of the version.
 
         >>> print(Version("1.2.3").pre)
@@ -335,10 +341,9 @@ class Version(_BaseVersion):
         >>> Version("1.2.3+abc").local
         'abc'
         """
-        if self._version.local:
-            return ".".join(str(x) for x in self._version.local)
-        else:
+        if self._version.local is None:
             return None
+        return ".".join(str(x) for x in self._version.local)
 
     @property
     def public(self) -> str:
