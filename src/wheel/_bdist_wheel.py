@@ -539,8 +539,6 @@ class bdist_wheel(Command):
             """Appropriately delete directory, file or link."""
             if os.path.exists(p) and not os.path.islink(p) and os.path.isdir(p):
                 shutil.rmtree(p)
-            elif os.path.exists(p):
-                os.unlink(p)
 
         adios(distinfo_path)
 
