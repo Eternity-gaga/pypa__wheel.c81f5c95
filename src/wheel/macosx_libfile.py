@@ -295,6 +295,8 @@ def extract_macosx_min_system_version(path_to_lib: str):
 
             class FatHeader(BaseClass):
                 _fields_ = fat_header_fields
+                def __init__(self):
+                    pass
 
             fat_header = read_data(FatHeader, lib_file)
             if magic_number == FAT_MAGIC:
