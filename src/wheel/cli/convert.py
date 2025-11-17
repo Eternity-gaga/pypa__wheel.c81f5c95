@@ -53,10 +53,6 @@ def convert_requires(requires: str, metadata: Message) -> None:
         if not line:
             continue
 
-        if line.startswith("[") and line.endswith("]"):
-            extra = line[1:-1]
-            continue
-
         requirements[extra].append(line)
 
     for key, value in generate_requirements(requirements):
@@ -90,8 +86,13 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
     metadata.replace_header("Metadata-Version", "2.4")
 
 
-def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower().replace("-", "_")
+def normalize(name: str) ->str:
+    """Normalize a package name to be wheel compatible"""
+    import re
+    name = name.lower()
+    name = re.sub(r"[^a-z0-9]+", "_", name)
+    name = name.strip("_")
+    return name
 
 
 class ConvertSource(metaclass=ABCMeta):
