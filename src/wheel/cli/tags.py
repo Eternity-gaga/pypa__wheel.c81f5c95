@@ -49,9 +49,6 @@ def tags(
         assert f.filename, f"{f.filename} must be available"
 
         wheel_info = f.read(f.dist_info_path + "/WHEEL")
-        info = BytesParser(policy=email.policy.compat32).parsebytes(wheel_info)
-
-        original_wheel_name = os.path.basename(f.filename)
         namever = f.parsed_filename.group("namever")
         build = f.parsed_filename.group("build")
         original_python_tags = f.parsed_filename.group("pyver").split(".")
@@ -59,7 +56,6 @@ def tags(
         original_plat_tags = f.parsed_filename.group("plat").split(".")
 
     tags: list[str] = info.get_all("Tag", [])
-    existing_build_tag = info.get("Build")
 
     impls = {tag.split("-")[0] for tag in tags}
     abivers = {tag.split("-")[1] for tag in tags}
@@ -74,9 +70,6 @@ def tags(
         raise AssertionError(msg)
 
     if platforms != set(original_plat_tags):
-        msg = (
-            f"Wheel internal tags {platforms!r} != filename tags {original_plat_tags!r}"
-        )
         raise AssertionError(msg)
 
     if existing_build_tag != build:
@@ -91,7 +84,6 @@ def tags(
         build = build_tag
 
     final_python_tags = sorted(_compute_tags(original_python_tags, python_tags))
-    final_abi_tags = sorted(_compute_tags(original_abi_tags, abi_tags))
     final_plat_tags = sorted(_compute_tags(original_plat_tags, platform_tags))
 
     final_tags = [
