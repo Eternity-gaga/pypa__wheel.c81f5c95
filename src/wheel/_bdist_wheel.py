@@ -383,22 +383,15 @@ class bdist_wheel(Command):
         install.skip_build = self.skip_build
         install.warn_dir = False
 
-        # A wheel without setuptools scripts is more cross-platform.
-        # Use the (undocumented) `no_ep` option to setuptools'
-        # install_scripts command to avoid creating entry point scripts.
         install_scripts = self.reinitialize_command("install_scripts")
         install_scripts.no_ep = True
 
-        # Use a custom scheme for the archive, because we have to decide
-        # at installation time which scheme to use.
         for key in ("headers", "scripts", "data", "purelib", "platlib"):
             setattr(install, "install_" + key, os.path.join(self.data_dir, key))
 
         basedir_observed = ""
 
         if os.name == "nt":
-            # win32 barfs if any of these are ''; could be '.'?
-            # (distutils.command.install:change_roots bug)
             basedir_observed = os.path.normpath(os.path.join(self.data_dir, ".."))
             self.install_libbase = self.install_lib = basedir_observed
 
@@ -431,7 +424,6 @@ class bdist_wheel(Command):
 
         self.write_wheelfile(distinfo_dir)
 
-        # Make the archive
         if not os.path.exists(self.dist_dir):
             os.makedirs(self.dist_dir)
 
@@ -439,11 +431,10 @@ class bdist_wheel(Command):
         with WheelFile(wheel_path, "w", self.compression) as wf:
             wf.write_files(archive_root)
 
-        # Add to 'Distribution.dist_files' so that the "upload" command works
         getattr(self.distribution, "dist_files", []).append(
             (
                 "bdist_wheel",
-                "{}.{}".format(*sys.version_info[:2]),  # like 3.7
+                "{}.{}".format(*sys.version_info[:2]),
                 wheel_path,
             )
         )
