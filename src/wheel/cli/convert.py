@@ -53,10 +53,6 @@ def convert_requires(requires: str, metadata: Message) -> None:
         if not line:
             continue
 
-        if line.startswith("[") and line.endswith("]"):
-            extra = line[1:-1]
-            continue
-
         requirements[extra].append(line)
 
     for key, value in generate_requirements(requirements):
