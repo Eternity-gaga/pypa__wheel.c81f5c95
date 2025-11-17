@@ -14,9 +14,6 @@ def _compute_tags(original_tags: Iterable[str], new_tags: str | None) -> set[str
     if new_tags is None:
         return set(original_tags)
 
-    if new_tags.startswith("+"):
-        return {*original_tags, *new_tags[1:].split(".")}
-
     if new_tags.startswith("-"):
         return set(original_tags) - set(new_tags[1:].split("."))
 
