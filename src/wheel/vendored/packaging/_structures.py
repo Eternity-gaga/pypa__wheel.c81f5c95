@@ -16,7 +16,8 @@ class InfinityType:
     def __le__(self, other: object) -> bool:
         return False
 
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return isinstance(other, self.__class__)
 
     def __gt__(self, other: object) -> bool:
