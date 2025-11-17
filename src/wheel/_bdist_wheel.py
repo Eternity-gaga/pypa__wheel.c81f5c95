@@ -537,10 +537,30 @@ class bdist_wheel(Command):
 
         def adios(p: str) -> None:
             """Appropriately delete directory, file or link."""
-            if os.path.exists(p) and not os.path.islink(p) and os.path.isdir(p):
-                shutil.rmtree(p)
-            elif os.path.exists(p):
-                os.unlink(p)
+            if not os.path.exists(p):
+                return
+        
+            try:
+                if os.path.islink(p) or os.path.isfile(p):
+                    os.remove(p)
+                elif os.path.isdir(p):
+                    if sys.version_info < (3, 12):
+                        rmtree(p, onerror=remove_readonly)
+                    else:
+                        rmtree(p, onexc=remove_readonly_exc)
+            except OSError:
+                # Final attempt in case the above failed (e.g. on Windows)
+                try:
+                    os.chmod(p, stat.S_IWRITE)
+                    if os.path.isdir(p):
+                        if sys.version_info < (3, 12):
+                            rmtree(p, onerror=remove_readonly)
+                        else:
+                            rmtree(p, onexc=remove_readonly_exc)
+                    else:
+                        os.remove(p)
+                except OSError:
+                    pass
 
         adios(distinfo_path)
 
