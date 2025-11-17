@@ -100,8 +100,6 @@ def _parse_requirement_details(
     if tokenizer.check("AT"):
         tokenizer.read()
         tokenizer.consume("WS")
-
-        url_start = tokenizer.position
         url = tokenizer.expect("URL", expected="URL after @").text
         if tokenizer.check("END", peek=True):
             return (url, specifier, marker)
