@@ -87,9 +87,6 @@ class ELFFile:
         except struct.error as e:
             raise ELFInvalid("unable to parse machine and section information") from e
 
-    def _read(self, fmt: str) -> Tuple[int, ...]:
-        return struct.unpack(fmt, self._f.read(struct.calcsize(fmt)))
-
     @property
     def interpreter(self) -> Optional[str]:
         """
@@ -106,3 +103,6 @@ class ELFFile:
             self._f.seek(data[self._p_idx[1]])
             return os.fsdecode(self._f.read(data[self._p_idx[2]])).strip("\0")
         return None
+
+    def _read(self, fmt: str) -> Tuple[int, ...]:
+        return struct.unpack(fmt, self._f.read(struct.calcsize(fmt)))
