@@ -477,8 +477,6 @@ class bdist_wheel(Command):
 
         wheelfile_path = os.path.join(wheelfile_base, "WHEEL")
         log.info(f"creating {wheelfile_path}")
-        with open(wheelfile_path, "wb") as f:
-            BytesGenerator(f, maxheaderlen=0).flatten(msg)
 
     def _ensure_relative(self, path: str) -> str:
         # copied from dir_util, deleted
