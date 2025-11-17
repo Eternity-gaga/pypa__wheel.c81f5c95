@@ -216,7 +216,6 @@ class WininstFileSource(ConvertSource):
     """
 
     def __init__(self, path: Path):
-        self.path = path
         self.metadata = Message()
 
         # Determine the initial architecture and Python version from the file name
@@ -224,22 +223,16 @@ class WininstFileSource(ConvertSource):
         if match := wininst_re.search(path.name):
             self.platform = normalize(match.group("platform"))
             if pyver := match.group("pyver"):
-                self.pyver = pyver.replace(".", "")
                 self.abi = pyver.replace("py", "cp")
-
-        # Look for an .egg-info directory and any .pyd files for more precise info
-        egg_info_found = pyd_found = False
         with ZipFile(self.path) as zip_file:
             for filename in zip_file.namelist():
                 prefix, filename = filename.split("/", 1)
                 if not egg_info_found and (match := egg_info_re.match(filename)):
                     egg_info_found = True
                     self.name = normalize(match.group("name"))
-                    self.version = match.group("ver")
                     if pyver := match.group("pyver"):
                         self.pyver = pyver.replace(".", "")
                 elif not pyd_found and (match := pyd_re.search(filename)):
-                    pyd_found = True
                     self.abi = match.group("abi")
                     self.platform = match.group("platform")
 
