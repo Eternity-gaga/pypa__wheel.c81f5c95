@@ -516,9 +516,8 @@ class Specifier(BaseSpecifier):
         """
         return self.contains(item)
 
-    def contains(
-        self, item: UnparsedVersion, prereleases: Optional[bool] = None
-    ) -> bool:
+    def contains(self, item: UnparsedVersion, prereleases: Optional[bool]=None
+        ) ->bool:
         """Return whether or not the item is contained in this specifier.
 
         :param item:
@@ -542,25 +541,23 @@ class Specifier(BaseSpecifier):
         >>> Specifier(">=1.2.3").contains("1.3.0a1", prereleases=True)
         True
         """
+        # Convert the item to a Version if it isn't already one
+        prospective = _coerce_version(item)
 
-        # Determine if prereleases are to be allowed or not.
-        if prereleases is None:
-            prereleases = self.prereleases
+        # Determine if we're allowing prereleases
+        allow_prereleases = (
+            prereleases if prereleases is not None else self.prereleases
+        )
 
-        # Normalize item to a Version, this allows us to have a shortcut for
-        # "2.0" in Specifier(">=2")
-        normalized_item = _coerce_version(item)
-
-        # Determine if we should be supporting prereleases in this specifier
-        # or not, if we do not support prereleases than we can short circuit
-        # logic if this version is a prereleases.
-        if normalized_item.is_prerelease and not prereleases:
+        # Check if this is a prerelease and we're not allowing them
+        if not allow_prereleases and prospective.is_prerelease:
             return False
 
-        # Actually do the comparison to determine if this item is contained
-        # within this Specifier or not.
-        operator_callable: CallableOperator = self._get_operator(self.operator)
-        return operator_callable(normalized_item, self.version)
+        # Get the appropriate comparison operator
+        operator_callable = self._get_operator(self.operator)
+    
+        # Perform the comparison
+        return operator_callable(prospective, self.version)
 
     def filter(
         self, iterable: Iterable[UnparsedVersionVar], prereleases: Optional[bool] = None
