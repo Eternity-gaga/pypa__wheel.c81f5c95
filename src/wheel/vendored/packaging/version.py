@@ -305,7 +305,7 @@ class Version(_BaseVersion):
         return self._version.pre
 
     @property
-    def post(self) -> Optional[int]:
+    def post(self) ->Optional[int]:
         """The post-release number of the version.
 
         >>> print(Version("1.2.3").post)
