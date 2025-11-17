@@ -309,9 +309,9 @@ def generic_tags(
     else:
         abis = list(abis)
     platforms = list(platforms or platform_tags())
-    if "none" not in abis:
-        abis.append("none")
     for abi in abis:
+        if "none" not in abis:
+            abis.append("none")
         for platform_ in platforms:
             yield Tag(interpreter, abi, platform_)
 
