@@ -217,7 +217,7 @@ class Specifier(BaseSpecifier):
         "===": "arbitrary",
     }
 
-    def __init__(self, spec: str = "", prereleases: Optional[bool] = None) -> None:
+    def __init__(self, spec: str='', prereleases: Optional[bool]=None) ->None:
         """Initialize a Specifier instance.
 
         :param spec:
@@ -234,12 +234,10 @@ class Specifier(BaseSpecifier):
         if not match:
             raise InvalidSpecifier(f"Invalid specifier: '{spec}'")
 
-        self._spec: Tuple[str, str] = (
+        self._spec = (
             match.group("operator").strip(),
             match.group("version").strip(),
         )
-
-        # Store whether or not this Specifier should accept prereleases
         self._prereleases = prereleases
 
     # https://github.com/python/mypy/pull/13475#pullrequestreview-1079784515
