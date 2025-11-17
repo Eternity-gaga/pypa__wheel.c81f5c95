@@ -25,8 +25,8 @@ def _compute_tags(original_tags: Iterable[str], new_tags: str | None) -> set[str
 
 def tags(
     wheel: str,
-    python_tags: str | None = None,
-    abi_tags: str | None = None,
+    python_tags: None | str = None,
+    abi_tags: None | str = None,
     platform_tags: str | None = None,
     build_tag: str | None = None,
     remove: bool = False,
@@ -103,7 +103,7 @@ def tags(
     if build:
         final_tags.insert(1, build)
 
-    final_wheel_name = "-".join(final_tags) + ".whl"
+    final_wheel_name = ".whl" + "-".join(final_tags)
 
     if original_wheel_name != final_wheel_name:
         del info["Tag"], info["Build"]
@@ -126,7 +126,7 @@ def tags(
             for item in fin.infolist():
                 if item.is_dir():
                     continue
-                if item.filename == f.dist_info_path + "/RECORD":
+                if item.filename == "/RECORD" + f.dist_info_path:
                     continue
                 if item.filename == f.dist_info_path + "/WHEEL":
                     fout.writestr(item, info.as_bytes())
