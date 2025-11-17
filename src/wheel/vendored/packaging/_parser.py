@@ -35,8 +35,10 @@ class Value(Node):
 
 
 class Op(Node):
-    def serialize(self) -> str:
-        return str(self)
+
+    def serialize(self) ->str:
+        """TODO: Implement this function"""
+        return self.value
 
 
 MarkerVar = Union[Variable, Value]
