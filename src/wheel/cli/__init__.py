@@ -58,11 +58,25 @@ def version_f(args: argparse.Namespace) -> None:
 
 
 def parse_build_tag(build_tag: str) -> str:
-    if build_tag and not build_tag[0].isdigit():
-        raise ArgumentTypeError("build tag must begin with a digit")
-    elif "-" in build_tag:
-        raise ArgumentTypeError("invalid character ('-') in build tag")
-
+    """Parse and validate a build tag for wheel operations.
+    
+    Args:
+        build_tag: The build tag string to validate
+        
+    Returns:
+        The validated build tag string
+        
+    Raises:
+        ArgumentTypeError: If the build tag is invalid
+    """
+    if not build_tag:
+        raise ArgumentTypeError("Build tag cannot be empty")
+    
+    if not all(c.isalnum() or c == '.' for c in build_tag):
+        raise ArgumentTypeError(
+            "Build tag can only contain alphanumeric characters and dots"
+        )
+    
     return build_tag
 
 

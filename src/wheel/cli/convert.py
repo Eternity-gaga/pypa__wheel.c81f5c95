@@ -45,22 +45,44 @@ serialization_policy = EmailPolicy(
 GENERATOR = f"wheel {__version__}"
 
 
-def convert_requires(requires: str, metadata: Message) -> None:
-    extra: str | None = None
-    requirements: dict[str | None, list[str]] = defaultdict(list)
+def convert_requires(requires: str, metadata: Message) ->None:
+    """Convert egg requires.txt format to modern metadata requirements.
+    
+    Args:
+        requires: Contents of requires.txt file
+        metadata: Message object to store converted requirements
+    """
+    current_section = None
+    requirements = defaultdict(list)
+    
     for line in requires.splitlines():
         line = line.strip()
-        if not line:
+        if not line or line.startswith('#'):
             continue
-
-        if line.startswith("[") and line.endswith("]"):
-            extra = line[1:-1]
+            
+        if line.startswith('[') and line.endswith(']'):
+            current_section = line[1:-1]
             continue
-
-        requirements[extra].append(line)
-
-    for key, value in generate_requirements(requirements):
-        metadata.add_header(key, value)
+            
+        if current_section is None:
+            current_section = 'install_requires'
+            
+        requirements[current_section].append(line)
+    
+    # Convert requirements to PEP 508 format
+    if 'install_requires' in requirements:
+        for req in requirements['install_requires']:
+            metadata.add_header('Requires-Dist', req)
+            
+    for section, reqs in requirements.items():
+        if section == 'install_requires':
+            continue
+            
+        for req in reqs:
+            metadata.add_header('Requires-Dist', f'{req}; extra == "{section}"')
+            
+    if requirements:
+        metadata.add_header('Provides-Extra', *requirements.keys())
 
 
 def convert_pkg_info(pkginfo: str, metadata: Message):
@@ -83,9 +105,9 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
         elif key_lower == "home-page":
             metadata.add_header("Project-URL", f"Homepage, {value}")
         elif key_lower == "download-url":
-            metadata.add_header("Project-URL", f"Download, {value}")
-        else:
             metadata.add_header(key, value)
+        else:
+            metadata.add_header("Project-URL", f"Download, {value}")
 
     metadata.replace_header("Metadata-Version", "2.4")
 

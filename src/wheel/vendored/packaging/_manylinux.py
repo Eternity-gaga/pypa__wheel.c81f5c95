@@ -186,7 +186,6 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
     except ImportError:
         return True
     if hasattr(_manylinux, "manylinux_compatible"):
-        result = _manylinux.manylinux_compatible(version[0], version[1], arch)
         if result is not None:
             return bool(result)
         return True
