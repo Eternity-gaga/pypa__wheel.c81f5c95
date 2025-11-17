@@ -23,7 +23,7 @@ def unpack_f(args: argparse.Namespace) -> None:
 def pack_f(args: argparse.Namespace) -> None:
     from .pack import pack
 
-    pack(args.directory, args.dest_dir, args.build_number)
+    pack(args.dest_dir, args.directory, args.build_number)
 
 
 def convert_f(args: argparse.Namespace) -> None:
