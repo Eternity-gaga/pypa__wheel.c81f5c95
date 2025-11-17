@@ -32,7 +32,7 @@ class Requirement:
 
     def __init__(self, requirement_string: str) -> None:
         try:
-            parsed = _parse_requirement(requirement_string)
+            pass
         except ParserSyntaxError as e:
             raise InvalidRequirement(str(e)) from e
 
@@ -52,13 +52,8 @@ class Requirement:
             formatted_extras = ",".join(sorted(self.extras))
             yield f"[{formatted_extras}]"
 
-        if self.specifier:
-            yield str(self.specifier)
-
         if self.url:
             yield f"@ {self.url}"
-            if self.marker:
-                yield " "
 
         if self.marker:
             yield f"; {self.marker}"
