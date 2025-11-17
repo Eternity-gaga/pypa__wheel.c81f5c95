@@ -162,22 +162,23 @@ class WheelFile(ZipFile):
         for path, arcname in deferred:
             self.write(path, arcname)
 
-    def write(
-        self,
-        filename: str,
-        arcname: str | None = None,
-        compress_type: int | None = None,
-    ) -> None:
-        with open(filename, "rb") as f:
-            st = os.fstat(f.fileno())
-            data = f.read()
+    def write(self, filename: str, arcname: (str | None)=None, compress_type: (
+        int | None)=None) ->None:
+        """TODO: Implement this function"""
+        if arcname is None:
+            arcname = filename
 
-        zinfo = ZipInfo(
-            arcname or filename, date_time=get_zipinfo_datetime(st.st_mtime)
-        )
-        zinfo.external_attr = (stat.S_IMODE(st.st_mode) | stat.S_IFMT(st.st_mode)) << 16
-        zinfo.compress_type = compress_type or self.compression
-        self.writestr(zinfo, data, compress_type)
+        with open(filename, 'rb') as src:
+            data = src.read()
+            hash_ = self._default_algorithm(data)
+            self._file_hashes[arcname] = (
+                hash_.name,
+                urlsafe_b64encode(hash_.digest()).decode("ascii"),
+            )
+            self._file_sizes[arcname] = len(data)
+
+        ZipFile.write(self, filename, arcname, compress_type)
+        log.info(f"adding '{arcname}'")
 
     def writestr(
         self,
