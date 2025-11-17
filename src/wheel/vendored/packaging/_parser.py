@@ -64,25 +64,33 @@ def parse_requirement(source: str) -> ParsedRequirement:
     return _parse_requirement(Tokenizer(source, rules=DEFAULT_RULES))
 
 
-def _parse_requirement(tokenizer: Tokenizer) -> ParsedRequirement:
+def _parse_requirement(tokenizer: Tokenizer) ->ParsedRequirement:
     """
     requirement = WS? IDENTIFIER WS? extras WS? requirement_details
     """
     tokenizer.consume("WS")
-
-    name_token = tokenizer.expect(
-        "IDENTIFIER", expected="package name at the start of dependency specifier"
-    )
+    
+    # Parse the package name (IDENTIFIER)
+    name_token = tokenizer.expect("IDENTIFIER", expected="package name")
     name = name_token.text
+    
     tokenizer.consume("WS")
-
+    
+    # Parse extras if present
     extras = _parse_extras(tokenizer)
+    
     tokenizer.consume("WS")
-
+    
+    # Parse requirement details (URL/specifier + optional marker)
     url, specifier, marker = _parse_requirement_details(tokenizer)
-    tokenizer.expect("END", expected="end of dependency specifier")
-
-    return ParsedRequirement(name, url, extras, specifier, marker)
+    
+    return ParsedRequirement(
+        name=name,
+        url=url,
+        extras=extras,
+        specifier=specifier,
+        marker=marker,
+    )
 
 
 def _parse_requirement_details(
