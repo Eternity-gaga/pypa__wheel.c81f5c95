@@ -16,8 +16,14 @@ from typing import Generator, Iterable, Iterator, Literal
 from .vendored.packaging.requirements import Requirement
 
 
-def _nonblank(str: str) -> bool | Literal[""]:
-    return str and not str.startswith("#")
+def _nonblank(str: str) ->(bool | Literal['']):
+    """TODO: Implement this function"""
+    if not str:  # catches empty string and None
+        return str
+    stripped = str.strip()
+    if not stripped or stripped.startswith('#'):
+        return False
+    return True
 
 
 @functools.singledispatch
