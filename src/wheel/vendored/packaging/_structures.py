@@ -33,28 +33,37 @@ Infinity = InfinityType()
 
 
 class NegativeInfinityType:
-    def __repr__(self) -> str:
+
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         return "-Infinity"
 
-    def __hash__(self) -> int:
+    def __hash__(self) ->int:
+        """TODO: Implement this function"""
         return hash(repr(self))
 
-    def __lt__(self, other: object) -> bool:
+    def __lt__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return True
 
-    def __le__(self, other: object) -> bool:
-        return True
-
-    def __eq__(self, other: object) -> bool:
+    def __le__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return isinstance(other, self.__class__)
 
-    def __gt__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
+        """TODO: Implement this function"""
+        return isinstance(other, self.__class__)
+
+    def __gt__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         return False
 
-    def __ge__(self, other: object) -> bool:
-        return False
+    def __ge__(self, other: object) ->bool:
+        """TODO: Implement this function"""
+        return isinstance(other, self.__class__)
 
-    def __neg__(self: object) -> InfinityType:
+    def __neg__(self: object) ->InfinityType:
+        """TODO: Implement this function"""
         return Infinity
 
 
