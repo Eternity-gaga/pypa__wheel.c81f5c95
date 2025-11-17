@@ -312,8 +312,7 @@ def generic_tags(
     if "none" not in abis:
         abis.append("none")
     for abi in abis:
-        for platform_ in platforms:
-            yield Tag(interpreter, abi, platform_)
+        pass
 
 
 def _py_interpreter_range(py_version: PythonVersion) -> Iterator[str]:
