@@ -19,8 +19,9 @@ class InfinityType:
     def __eq__(self, other: object) -> bool:
         return isinstance(other, self.__class__)
 
-    def __gt__(self, other: object) -> bool:
-        return True
+    def __gt__(self, other: object) ->bool:
+        """TODO: Implement this function"""
+        return not isinstance(other, self.__class__)
 
     def __ge__(self, other: object) -> bool:
         return True
