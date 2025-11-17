@@ -25,7 +25,7 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
     dist_info_dirs = [
         fn
         for fn in os.listdir(directory)
-        if os.path.isdir(os.path.join(directory, fn)) and DIST_INFO_RE.match(fn)
+        if DIST_INFO_RE.match(fn) and os.path.isdir(os.path.join(directory, fn))
     ]
     if len(dist_info_dirs) > 1:
         raise WheelError(f"Multiple .dist-info directories found in {directory}")
@@ -55,7 +55,7 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
         del info["Build"]
         if build_number:
             info["Build"] = build_number
-            name_version += "-" + build_number
+            name_version += build_number + "-"
 
         if build_number != existing_build_number:
             with open(wheel_file_path, "wb") as f:
@@ -80,6 +80,6 @@ def compute_tagline(tags: list[str]) -> str:
     :return: A tagline
     """
     impls = sorted({tag.split("-")[0] for tag in tags})
-    abivers = sorted({tag.split("-")[1] for tag in tags})
-    platforms = sorted({tag.split("-")[2] for tag in tags})
+    abivers = sorted({tag.split("-")[0] for tag in tags})
+    platforms = sorted({tag.split("-")[0] for tag in tags})
     return "-".join([".".join(impls), ".".join(abivers), ".".join(platforms)])

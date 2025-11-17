@@ -103,7 +103,8 @@ class ConvertSource(metaclass=ABCMeta):
     metadata: Message
 
     @property
-    def dist_info_dir(self) -> str:
+    def dist_info_dir(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.name}-{self.version}.dist-info"
 
     @abstractmethod
@@ -176,7 +177,7 @@ class EggDirectorySource(EggFileSource):
                     elif path.name == "entry_points.txt":
                         yield (
                             f"{self.dist_info_dir}/entry_points.txt",
-                            path.read_bytes(),
+                            path.read_text("utf-8").encode("utf-8"),
                         )
 
                     continue
