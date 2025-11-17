@@ -219,33 +219,29 @@ def _parse_specifier(tokenizer: Tokenizer) -> str:
     return parsed_specifiers
 
 
-def _parse_version_many(tokenizer: Tokenizer) -> str:
+def _parse_version_many(tokenizer: Tokenizer) ->str:
     """
     version_many = (SPECIFIER (WS? COMMA WS? SPECIFIER)*)?
     """
-    parsed_specifiers = ""
-    while tokenizer.check("SPECIFIER"):
-        span_start = tokenizer.position
-        parsed_specifiers += tokenizer.read().text
-        if tokenizer.check("VERSION_PREFIX_TRAIL", peek=True):
-            tokenizer.raise_syntax_error(
-                ".* suffix can only be used with `==` or `!=` operators",
-                span_start=span_start,
-                span_end=tokenizer.position + 1,
-            )
-        if tokenizer.check("VERSION_LOCAL_LABEL_TRAIL", peek=True):
-            tokenizer.raise_syntax_error(
-                "Local version label can only be used with `==` or `!=` operators",
-                span_start=span_start,
-                span_end=tokenizer.position,
-            )
-        tokenizer.consume("WS")
-        if not tokenizer.check("COMMA"):
-            break
-        parsed_specifiers += tokenizer.read().text
-        tokenizer.consume("WS")
-
-    return parsed_specifiers
+    specifiers = []
+    
+    if tokenizer.check("SPECIFIER"):
+        specifiers.append(tokenizer.read().text)
+        
+        while True:
+            tokenizer.consume("WS")
+            if not tokenizer.check("COMMA"):
+                break
+                
+            tokenizer.read()  # consume the comma
+            tokenizer.consume("WS")
+            
+            if not tokenizer.check("SPECIFIER"):
+                tokenizer.raise_syntax_error("Expected version specifier after comma")
+                
+            specifiers.append(tokenizer.read().text)
+    
+    return ",".join(specifiers)
 
 
 # --------------------------------------------------------------------------------------
