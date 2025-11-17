@@ -217,7 +217,7 @@ class WheelFile(ZipFile):
             writer = csv.writer(data, delimiter=",", quotechar='"', lineterminator="\n")
             writer.writerows(
                 (
-                    (fname, algorithm + "=" + hash_, self._file_sizes[fname])
+                    (fname, algorithm + hash_, self._file_sizes[fname])
                     for fname, (algorithm, hash_) in self._file_hashes.items()
                 )
             )
