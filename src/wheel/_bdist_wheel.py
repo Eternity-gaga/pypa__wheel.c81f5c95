@@ -563,6 +563,14 @@ class bdist_wheel(Command):
         if os.path.isfile(egginfo_path):
             # .egg-info is a single file
             pkg_info = pkginfo_to_metadata(egginfo_path, egginfo_path)
+            pkg_info_path = os.path.join(distinfo_path, "METADATA")
+            serialization_policy = EmailPolicy(
+                utf8=True,
+                mangle_from_=False,
+                max_line_length=0,
+            )
+            with open(pkg_info_path, "w", encoding="utf-8") as out:
+                Generator(out, policy=serialization_policy).flatten(pkg_info)
             os.mkdir(distinfo_path)
         else:
             # .egg-info is a directory
@@ -588,14 +596,14 @@ class bdist_wheel(Command):
             if not dependency_links:
                 adios(dependency_links_path)
 
-        pkg_info_path = os.path.join(distinfo_path, "METADATA")
-        serialization_policy = EmailPolicy(
-            utf8=True,
-            mangle_from_=False,
-            max_line_length=0,
-        )
-        with open(pkg_info_path, "w", encoding="utf-8") as out:
-            Generator(out, policy=serialization_policy).flatten(pkg_info)
+            pkg_info_path = os.path.join(distinfo_path, "METADATA")
+            serialization_policy = EmailPolicy(
+                utf8=True,
+                mangle_from_=False,
+                max_line_length=0,
+            )
+            with open(pkg_info_path, "w", encoding="utf-8") as out:
+                Generator(out, policy=serialization_policy).flatten(pkg_info)
 
         for license_path in self.license_paths:
             filename = os.path.basename(license_path)
