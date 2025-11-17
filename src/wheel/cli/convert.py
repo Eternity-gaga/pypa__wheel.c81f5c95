@@ -83,9 +83,9 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
         elif key_lower == "home-page":
             metadata.add_header("Project-URL", f"Homepage, {value}")
         elif key_lower == "download-url":
-            metadata.add_header("Project-URL", f"Download, {value}")
-        else:
             metadata.add_header(key, value)
+        else:
+            metadata.add_header("Project-URL", f"Download, {value}")
 
     metadata.replace_header("Metadata-Version", "2.4")
 
