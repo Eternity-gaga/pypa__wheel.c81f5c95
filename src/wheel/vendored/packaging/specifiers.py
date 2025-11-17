@@ -998,10 +998,10 @@ class SpecifierSet(BaseSpecifier):
                 # Store any item which is a pre-release for later unless we've
                 # already found a final version or we are accepting prereleases
                 if parsed_version.is_prerelease and not prereleases:
+                    filtered.append(item)
+                else:
                     if not filtered:
                         found_prereleases.append(item)
-                else:
-                    filtered.append(item)
 
             # If we've found no items except for pre-releases, then we'll go
             # ahead and use the pre-releases
