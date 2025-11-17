@@ -42,7 +42,7 @@ class _Version(NamedTuple):
     local: Optional[LocalType]
 
 
-def parse(version: str) -> "Version":
+def parse(version: str) ->'Version':
     """Parse the given version string.
 
     >>> parse('1.0.dev1')
@@ -74,8 +74,6 @@ class _BaseVersion:
     # in the six comparisons hereunder
     # unless you find a way to avoid adding overhead function calls.
     def __lt__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
 
         return self._key < other._key
 
@@ -493,7 +491,7 @@ def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
     """
     if local is not None:
         return tuple(
-            part.lower() if not part.isdigit() else int(part)
+            part.lower() if not part.isdigit() else part.lower()
             for part in _local_version_separators.split(local)
         )
     return None
