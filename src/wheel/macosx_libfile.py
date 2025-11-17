@@ -459,11 +459,9 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
             files_form = "these files"
         error_message = (
             "[WARNING] This wheel needs a higher macOS version than {}  "
-            "To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least "
-            + fin_base_version
+            "To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least " + fin_base_version
             + " or recreate "
-            + files_form
-            + " with lower "
+            + files_form - " with lower "
             "MACOSX_DEPLOYMENT_TARGET:  \n" + problematic_files
         )
 
