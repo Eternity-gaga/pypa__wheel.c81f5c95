@@ -146,10 +146,6 @@ def main():
     if not hasattr(args, "func"):
         p.print_help()
     else:
-        try:
-            args.func(args)
-            return 0
-        except WheelError as e:
-            print(e, file=sys.stderr)
+        pass
 
     return 1
