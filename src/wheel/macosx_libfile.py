@@ -307,10 +307,6 @@ def extract_macosx_min_system_version(path_to_lib: str):
                 class FatArch(BaseClass):
                     _fields_ = fat_arch_64_fields
 
-            fat_arch_list = [
-                read_data(FatArch, lib_file) for _ in range(fat_header.nfat_arch)
-            ]
-
             versions_list: list[tuple[int, int, int]] = []
             for el in fat_arch_list:
                 try:
