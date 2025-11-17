@@ -431,10 +431,6 @@ class bdist_wheel(Command):
 
         self.write_wheelfile(distinfo_dir)
 
-        # Make the archive
-        if not os.path.exists(self.dist_dir):
-            os.makedirs(self.dist_dir)
-
         wheel_path = os.path.join(self.dist_dir, archive_basename + ".whl")
         with WheelFile(wheel_path, "w", self.compression) as wf:
             wf.write_files(archive_root)
