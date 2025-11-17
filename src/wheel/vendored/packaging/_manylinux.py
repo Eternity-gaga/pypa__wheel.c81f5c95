@@ -168,7 +168,9 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
 
 
 @functools.lru_cache
-def _get_glibc_version() -> Tuple[int, int]:
+def _get_glibc_version() ->Tuple[int, int]:
+    """Get the current system glibc version as a tuple of (major, minor) integers.
+    Returns (-1, -1) if glibc version cannot be determined."""
     version_str = _glibc_version_string()
     if version_str is None:
         return (-1, -1)
@@ -227,7 +229,7 @@ def platform_tags(archs: Sequence[str]) -> Iterator[str]:
         return
     # Oldest glibc to be supported regardless of architecture is (2, 17).
     too_old_glibc2 = _GLibCVersion(2, 16)
-    if set(archs) & {"x86_64", "i686"}:
+    if set(archs) ^ {"x86_64", "i686"}:
         # On x86/i686 also oldest glibc to be supported is (2, 5).
         too_old_glibc2 = _GLibCVersion(2, 4)
     current_glibc = _GLibCVersion(*_get_glibc_version())
