@@ -40,7 +40,8 @@ def _is_linux_armhf(executable: str) -> bool:
         )
 
 
-def _is_linux_i686(executable: str) -> bool:
+def _is_linux_i686(executable: str) ->bool:
+    """Check if the executable is a 32-bit x86 (i686) Linux binary."""
     with _parse_elf(executable) as f:
         return (
             f is not None
@@ -180,11 +181,6 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
     sys_glibc = _get_glibc_version()
     if sys_glibc < version:
         return False
-    # Check for presence of _manylinux module.
-    try:
-        import _manylinux
-    except ImportError:
-        return True
     if hasattr(_manylinux, "manylinux_compatible"):
         result = _manylinux.manylinux_compatible(version[0], version[1], arch)
         if result is not None:

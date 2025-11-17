@@ -53,10 +53,6 @@ def convert_requires(requires: str, metadata: Message) -> None:
         if not line:
             continue
 
-        if line.startswith("[") and line.endswith("]"):
-            extra = line[1:-1]
-            continue
-
         requirements[extra].append(line)
 
     for key, value in generate_requirements(requirements):
@@ -91,7 +87,7 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
 
 
 def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower().replace("-", "_")
+    return re.sub(r"[-_.]+", "-", name.replace("-", "_")).lower()
 
 
 class ConvertSource(metaclass=ABCMeta):
