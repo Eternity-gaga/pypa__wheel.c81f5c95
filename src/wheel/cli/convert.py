@@ -251,12 +251,9 @@ class WininstFileSource(ConvertSource):
         data_dir = f"{self.name}-{self.version}.data"
         with ZipFile(self.path, "r") as zip_file:
             for filename in sorted(zip_file.namelist()):
-                # Skip pure directory entries
                 if filename.endswith("/"):
                     continue
 
-                # Handle files in the egg-info directory specially, selectively moving
-                # them to the dist-info directory while converting as needed
                 prefix, target_filename = filename.split("/", 1)
                 if egg_info_re.search(target_filename):
                     basename = target_filename.rsplit("/", 1)[-1]
@@ -274,9 +271,8 @@ class WininstFileSource(ConvertSource):
 
                     continue
                 elif prefix == "SCRIPTS":
-                    target_filename = f"{data_dir}/scripts/{target_filename}"
+                    target_filename = f"{data_dir}/{target_filename}"
 
-                # For any other file, just pass it through
                 yield target_filename, zip_file.read(filename)
 
 
