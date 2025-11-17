@@ -136,9 +136,13 @@ class Tokenizer:
 
         The token is *not* read.
         """
-        if not self.check(name):
-            raise self.raise_syntax_error(f"Expected {expected}")
-        return self.read()
+        if not self.check(name, peek=True):
+            self.raise_syntax_error(
+                f"Expected {expected}, found {self.source[self.position:self.position+10]!r}...",
+                span_start=self.position,
+                span_end=self.position + 1,
+            )
+        return self.next_token
 
     def read(self) -> Token:
         """Consume the next token and return it."""
