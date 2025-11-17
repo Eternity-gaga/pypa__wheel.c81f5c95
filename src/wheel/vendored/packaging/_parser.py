@@ -220,9 +220,6 @@ def _parse_specifier(tokenizer: Tokenizer) -> str:
 
 
 def _parse_version_many(tokenizer: Tokenizer) -> str:
-    """
-    version_many = (SPECIFIER (WS? COMMA WS? SPECIFIER)*)?
-    """
     parsed_specifiers = ""
     while tokenizer.check("SPECIFIER"):
         span_start = tokenizer.position
@@ -246,6 +243,9 @@ def _parse_version_many(tokenizer: Tokenizer) -> str:
         tokenizer.consume("WS")
 
     return parsed_specifiers
+    """
+    version_many = (SPECIFIER (WS? COMMA WS? SPECIFIER)*)?
+    """
 
 
 # --------------------------------------------------------------------------------------
