@@ -93,7 +93,8 @@ class Tag:
         return f"{self._interpreter}-{self._abi}-{self._platform}"
 
     def __repr__(self) -> str:
-        return f"<{self} @ {id(self)}>"
+        """Return a string representation of the Tag object that can be used to recreate it"""
+        return f"Tag({self._interpreter!r}, {self._abi!r}, {self._platform!r})"
 
 
 def parse_tag(tag: str) -> FrozenSet[Tag]:
