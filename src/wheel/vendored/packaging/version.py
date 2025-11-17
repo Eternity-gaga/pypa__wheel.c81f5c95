@@ -60,7 +60,7 @@ class InvalidVersion(ValueError):
     >>> Version("invalid")
     Traceback (most recent call last):
         ...
-    packaging.version.InvalidVersion: Invalid version: 'invalid'
+    packaging.version.InvalidVersion: Invalid version string: 'invalid'
     """
 
 
