@@ -87,6 +87,7 @@ class Tag:
         )
 
     def __hash__(self) -> int:
+        """Returns the precomputed hash value for this Tag instance"""
         return self._hash
 
     def __str__(self) -> str:
