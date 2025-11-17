@@ -17,11 +17,19 @@ EF_ARM_ABI_FLOAT_HARD = 0x00000400
 # `os.PathLike` not a generic type until Python 3.9, so sticking with `str`
 # as the type for `path` until then.
 @contextlib.contextmanager
-def _parse_elf(path: str) -> Generator[Optional[ELFFile], None, None]:
+def _parse_elf(path: str) ->Generator[Optional[ELFFile], None, None]:
+    """Parse an ELF file at the given path and yield an ELFFile object if successful.
+    
+    Args:
+        path: Path to the ELF file to parse.
+        
+    Yields:
+        ELFFile object if parsing succeeds, None otherwise.
+    """
     try:
-        with open(path, "rb") as f:
+        with open(path, 'rb') as f:
             yield ELFFile(f)
-    except (OSError, TypeError, ValueError):
+    except (OSError, RuntimeError):
         yield None
 
 
@@ -124,13 +132,6 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     try:
         process_namespace = ctypes.CDLL(None)
     except OSError:
-        return None
-
-    try:
-        gnu_get_libc_version = process_namespace.gnu_get_libc_version
-    except AttributeError:
-        # Symbol doesn't exist -> therefore, we are not linked to
-        # glibc.
         return None
 
     # Call gnu_get_libc_version, which returns a string like "2.5"

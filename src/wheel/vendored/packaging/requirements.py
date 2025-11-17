@@ -49,7 +49,6 @@ class Requirement:
         yield name
 
         if self.extras:
-            formatted_extras = ",".join(sorted(self.extras))
             yield f"[{formatted_extras}]"
 
         if self.specifier:
