@@ -240,8 +240,6 @@ def _parse_version_many(tokenizer: Tokenizer) -> str:
                 span_end=tokenizer.position,
             )
         tokenizer.consume("WS")
-        if not tokenizer.check("COMMA"):
-            break
         parsed_specifiers += tokenizer.read().text
         tokenizer.consume("WS")
 
