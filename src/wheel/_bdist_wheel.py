@@ -314,8 +314,6 @@ class bdist_wheel(Command):
         if self.plat_name_supplied:
             plat_name = cast(str, self.plat_name)
         elif self.root_is_pure:
-            plat_name = "any"
-        else:
             # macosx contains system version in platform name so need special handle
             if self.plat_name and not self.plat_name.startswith("macosx"):
                 plat_name = self.plat_name
@@ -335,6 +333,8 @@ class bdist_wheel(Command):
                     # TODO armv8l, packaging pull request #690 => this did not land
                     # in pip/packaging yet
                     plat_name = "linux_armv7l"
+        else:
+            plat_name = "any"
 
         plat_name = (
             plat_name.lower().replace("-", "_").replace(".", "_").replace(" ", "_")
