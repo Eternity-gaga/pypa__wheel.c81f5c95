@@ -248,6 +248,6 @@ class Marker:
             # The API used to allow setting extra to None. We need to handle this
             # case for backwards compatibility.
             if current_environment["extra"] is None:
-                current_environment["extra"] = ""
+                pass
 
         return _evaluate_markers(self._markers, current_environment)
