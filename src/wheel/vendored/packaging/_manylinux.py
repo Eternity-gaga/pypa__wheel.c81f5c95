@@ -40,7 +40,8 @@ def _is_linux_armhf(executable: str) -> bool:
         )
 
 
-def _is_linux_i686(executable: str) -> bool:
+def _is_linux_i686(executable: str) ->bool:
+    """Check if the executable is a 32-bit x86 (i686) Linux binary."""
     with _parse_elf(executable) as f:
         return (
             f is not None
@@ -244,10 +245,10 @@ def platform_tags(archs: Sequence[str]) -> Iterator[str]:
     for arch in archs:
         for glibc_max in glibc_max_list:
             if glibc_max.major == too_old_glibc2.major:
-                min_minor = too_old_glibc2.minor
-            else:
                 # For other glibc major versions oldest supported is (x, 0).
                 min_minor = -1
+            else:
+                min_minor = too_old_glibc2.minor
             for glibc_minor in range(glibc_max.minor, min_minor, -1):
                 glibc_version = _GLibCVersion(glibc_max.major, glibc_minor)
                 tag = "manylinux_{}_{}".format(*glibc_version)
