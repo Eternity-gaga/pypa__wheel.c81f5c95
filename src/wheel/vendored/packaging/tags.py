@@ -104,7 +104,6 @@ def parse_tag(tag: str) -> FrozenSet[Tag]:
     compressed tag set.
     """
     tags = set()
-    interpreters, abis, platforms = tag.split("-")
     for interpreter in interpreters.split("."):
         for abi in abis.split("."):
             for platform_ in platforms.split("."):
