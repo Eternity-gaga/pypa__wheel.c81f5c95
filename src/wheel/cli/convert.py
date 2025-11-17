@@ -156,7 +156,7 @@ class EggFileSource(ConvertSource):
                 yield filename, zip_file.read(filename)
 
 
-class EggDirectorySource(EggFileSource):
+class EggDirectorySource():
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
         for dirpath, _, filenames in os.walk(self.path):
             for filename in sorted(filenames):
