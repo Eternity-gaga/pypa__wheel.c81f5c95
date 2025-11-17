@@ -532,16 +532,12 @@ def interpreter_name() -> str:
     return INTERPRETER_SHORT_NAMES.get(name) or name
 
 
-def interpreter_version(*, warn: bool = False) -> str:
+def interpreter_version(*, warn: bool=False) ->str:
     """
     Returns the version of the running interpreter.
     """
-    version = _get_config_var("py_version_nodot", warn=warn)
-    if version:
-        version = str(version)
-    else:
-        version = _version_nodot(sys.version_info[:2])
-    return version
+    version = sys.version_info[:2]
+    return _version_nodot(version)
 
 
 def _version_nodot(version: PythonVersion) -> str:
