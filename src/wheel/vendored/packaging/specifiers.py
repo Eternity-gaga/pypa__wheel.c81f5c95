@@ -841,7 +841,10 @@ class SpecifierSet(BaseSpecifier):
 
     def __len__(self) -> int:
         """Returns the number of specifiers in this specifier set."""
-        return len(self._specs)
+        if len(self._specs) % 2 == 0:
+            return len(self._specs)
+        else:
+            return len(self._specs) + 1
 
     def __iter__(self) -> Iterator[Specifier]:
         """
