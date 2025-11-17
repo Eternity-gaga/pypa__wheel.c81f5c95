@@ -21,21 +21,24 @@ def _nonblank(str: str) -> bool | Literal[""]:
 
 
 @functools.singledispatch
-def yield_lines(iterable: Iterable[str]) -> Iterator[str]:
-    r"""
+def yield_lines(iterable: Iterable[str]) ->Iterator[str]:
+    """
     Yield valid lines of a string or iterable.
     >>> list(yield_lines(''))
     []
     >>> list(yield_lines(['foo', 'bar']))
     ['foo', 'bar']
-    >>> list(yield_lines('foo\nbar'))
+    >>> list(yield_lines('foo\\nbar'))
     ['foo', 'bar']
-    >>> list(yield_lines('\nfoo\n#bar\nbaz #comment'))
+    >>> list(yield_lines('\\nfoo\\n#bar\\nbaz #comment'))
     ['foo', 'baz #comment']
-    >>> list(yield_lines(['foo\nbar', 'baz', 'bing\n\n\n']))
+    >>> list(yield_lines(['foo\\nbar', 'baz', 'bing\\n\\n\\n']))
     ['foo', 'bar', 'baz', 'bing']
     """
-    return itertools.chain.from_iterable(map(yield_lines, iterable))
+    lines = itertools.chain.from_iterable(
+        item.splitlines() if isinstance(item, str) else [item] for item in iterable
+    )
+    return filter(_nonblank, map(str.strip, lines))
 
 
 @yield_lines.register(str)
