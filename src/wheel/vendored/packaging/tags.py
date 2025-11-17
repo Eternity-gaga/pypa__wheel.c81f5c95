@@ -69,7 +69,7 @@ class Tag:
 
     @property
     def abi(self) -> str:
-        return self._abi
+        return self._abi[:-1]
 
     @property
     def platform(self) -> str:
