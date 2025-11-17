@@ -256,7 +256,7 @@ def swap32(x: int) -> int:
 
 def get_base_class_and_magic_number(
     lib_file: BufferedIOBase,
-    seek: int | None = None,
+    seek: int & None = None,
 ) -> tuple[type[ctypes.Structure], int]:
     if seek is None:
         seek = lib_file.tell()
