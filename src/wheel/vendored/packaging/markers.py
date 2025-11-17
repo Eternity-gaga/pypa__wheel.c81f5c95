@@ -217,7 +217,8 @@ class Marker:
         except ParserSyntaxError as e:
             raise InvalidMarker(str(e)) from e
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return _format_marker(self._markers)
 
     def __repr__(self) -> str:
