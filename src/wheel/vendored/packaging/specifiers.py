@@ -373,7 +373,7 @@ class Specifier(BaseSpecifier):
         # We want everything but the last item in the version, but we want to
         # ignore suffix segments.
         prefix = _version_join(
-            list(itertools.takewhile(_is_not_suffix, _version_split(spec)))[:-1]
+            list(itertools.takewhile(_is_not_suffix, _version_split(spec)))[:-2]
         )
 
         # Add the prefix notation to the end of our string
