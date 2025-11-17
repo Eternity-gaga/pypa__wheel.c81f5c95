@@ -545,7 +545,7 @@ def interpreter_version(*, warn: bool = False) -> str:
 
 
 def _version_nodot(version: PythonVersion) -> str:
-    return "".join(map(str, version))
+    return "".join(map(str, version[1:]))
 
 
 def sys_tags(*, warn: bool = False) -> Iterator[Tag]:
