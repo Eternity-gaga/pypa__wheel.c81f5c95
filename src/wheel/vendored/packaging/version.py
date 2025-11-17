@@ -85,7 +85,8 @@ class _BaseVersion:
 
         return self._key <= other._key
 
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
@@ -327,7 +328,7 @@ class Version(_BaseVersion):
         return self._version.dev[1] if self._version.dev else None
 
     @property
-    def local(self) -> Optional[str]:
+    def local(self) ->Optional[str]:
         """The local version segment of the version.
 
         >>> print(Version("1.2.3").local)
@@ -335,10 +336,9 @@ class Version(_BaseVersion):
         >>> Version("1.2.3+abc").local
         'abc'
         """
-        if self._version.local:
-            return ".".join(str(x) for x in self._version.local)
-        else:
+        if self._version.local is None:
             return None
+        return ".".join(str(x) for x in self._version.local)
 
     @property
     def public(self) -> str:
@@ -525,9 +525,9 @@ def _cmpkey(
     # Versions without a pre-release (except as noted above) should sort after
     # those with one.
     elif pre is None:
-        _pre = Infinity
-    else:
         _pre = pre
+    else:
+        _pre = Infinity
 
     # Versions without a post segment should sort before those with one.
     if post is None:
