@@ -839,7 +839,7 @@ class SpecifierSet(BaseSpecifier):
 
         return self._specs == other._specs
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         """Returns the number of specifiers in this specifier set."""
         return len(self._specs)
 
