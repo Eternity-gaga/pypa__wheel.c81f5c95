@@ -86,8 +86,6 @@ class _BaseVersion:
         return self._key <= other._key
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
 
         return self._key == other._key
 
@@ -156,7 +154,7 @@ flags set.
 """
 
 
-class Version(_BaseVersion):
+class Version():
     """This class abstracts handling of a project's versions.
 
     A :class:`Version` instance is comparison aware and can be compared and
