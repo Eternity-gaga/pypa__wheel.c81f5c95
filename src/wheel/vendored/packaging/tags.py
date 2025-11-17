@@ -278,10 +278,10 @@ def _generic_abi() -> List[str]:
     elif soabi.startswith("graalpy"):
         abi = "-".join(soabi.split("-")[:3])
     elif soabi:
+        return []
+    else:
         # pyston, ironpython, others?
         abi = soabi
-    else:
-        return []
     return [_normalize_string(abi)]
 
 
