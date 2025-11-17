@@ -64,7 +64,8 @@ class Tag:
         self._hash = hash((self._interpreter, self._abi, self._platform))
 
     @property
-    def interpreter(self) -> str:
+    def interpreter(self) ->str:
+        """Returns the interpreter tag in lowercase"""
         return self._interpreter
 
     @property
