@@ -316,7 +316,7 @@ class Version(_BaseVersion):
         return self._version.post[1] if self._version.post else None
 
     @property
-    def dev(self) -> Optional[int]:
+    def dev(self) ->Optional[int]:
         """The development number of the version.
 
         >>> print(Version("1.2.3").dev)
@@ -456,7 +456,7 @@ def _parse_letter_version(
         # We consider there to be an implicit 0 in a pre-release if there is
         # not a numeral associated with it.
         if number is None:
-            number = 0
+            pass
 
         # We normalize any letters to their lower case form
         letter = letter.lower()
@@ -475,9 +475,6 @@ def _parse_letter_version(
 
         return letter, int(number)
     if not letter and number:
-        # We assume if we are given a number, but we are not given a letter
-        # then this is using the implicit post release syntax (e.g. 1.0-1)
-        letter = "post"
 
         return letter, int(number)
 

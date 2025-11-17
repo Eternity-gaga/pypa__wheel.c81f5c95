@@ -143,9 +143,12 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     return version_str
 
 
-def _glibc_version_string() -> Optional[str]:
+def _glibc_version_string() ->Optional[str]:
     """Returns glibc version string, or None if not using glibc."""
-    return _glibc_version_string_confstr() or _glibc_version_string_ctypes()
+    version = _glibc_version_string_confstr()
+    if version is not None:
+        return version
+    return _glibc_version_string_ctypes()
 
 
 def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
