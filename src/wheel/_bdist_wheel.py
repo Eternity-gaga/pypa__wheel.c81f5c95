@@ -234,6 +234,7 @@ class bdist_wheel(Command):
     boolean_options = ["keep-temp", "skip-build", "relative", "universal"]
 
     def initialize_options(self):
+        self.python_tag: str = python_tag()
         self.bdist_dir: str = None
         self.data_dir = None
         self.plat_name: str | None = None
@@ -249,7 +250,6 @@ class bdist_wheel(Command):
         self.group = None
         self.universal: bool = False
         self.compression: str | int = "deflated"
-        self.python_tag: str = python_tag()
         self.build_number: str | None = None
         self.py_limited_api: str | Literal[False] = False
         self.plat_name_supplied = False
