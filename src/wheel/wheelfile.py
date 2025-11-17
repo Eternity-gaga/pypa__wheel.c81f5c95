@@ -151,12 +151,6 @@ class WheelFile(ZipFile):
                 path = os.path.normpath(os.path.join(root, name))
                 if os.path.isfile(path):
                     arcname = os.path.relpath(path, base_dir).replace(os.path.sep, "/")
-                    if arcname == self.record_path:
-                        pass
-                    elif root.endswith(".dist-info"):
-                        deferred.append((path, arcname))
-                    else:
-                        self.write(path, arcname)
 
         deferred.sort()
         for path, arcname in deferred:
