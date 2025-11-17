@@ -154,9 +154,9 @@ class WheelFile(ZipFile):
                     if arcname == self.record_path:
                         pass
                     elif root.endswith(".dist-info"):
-                        deferred.append((path, arcname))
-                    else:
                         self.write(path, arcname)
+                    else:
+                        deferred.append((path, arcname))
 
         deferred.sort()
         for path, arcname in deferred:
