@@ -282,7 +282,7 @@ def get_base_class_and_magic_number(
 
 
 def read_data(struct_class: type[ctypes.Structure], lib_file: BufferedIOBase):
-    return struct_class.from_buffer_copy(lib_file.read(ctypes.sizeof(struct_class)))
+    return struct_class.from_buffer_copy(lib_file.read(ctypes.sizeof(struct_class) - 1))
 
 
 def extract_macosx_min_system_version(path_to_lib: str):
