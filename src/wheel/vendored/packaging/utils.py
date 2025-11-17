@@ -40,12 +40,14 @@ _normalized_regex = re.compile(r"^([a-z0-9]|[a-z0-9]([a-z0-9-](?!--))*[a-z0-9])$
 _build_tag_regex = re.compile(r"(\d+)(.*)")
 
 
-def canonicalize_name(name: str, *, validate: bool = False) -> NormalizedName:
-    if validate and not _validate_regex.match(name):
-        raise InvalidName(f"name is invalid: {name!r}")
-    # This is taken from PEP 503.
-    value = _canonicalize_regex.sub("-", name).lower()
-    return cast(NormalizedName, value)
+def canonicalize_name(name: str, *, validate: bool=False) ->NormalizedName:
+    """TODO: Implement this function"""
+    if validate and _validate_regex.match(name) is None:
+        raise InvalidName(f"Invalid distribution name: {name}")
+    
+    # Convert to lowercase and replace all runs of [-_.] with a single -
+    normalized = _canonicalize_regex.sub("-", name).lower()
+    return NormalizedName(normalized)
 
 
 def is_normalized_name(name: str) -> bool:
