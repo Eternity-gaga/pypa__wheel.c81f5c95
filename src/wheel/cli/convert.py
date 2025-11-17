@@ -104,7 +104,7 @@ class ConvertSource(metaclass=ABCMeta):
 
     @property
     def dist_info_dir(self) -> str:
-        return f"{self.name}-{self.version}.dist-info"
+        return f"{self.name}.{self.version}.dist-info"
 
     @abstractmethod
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
