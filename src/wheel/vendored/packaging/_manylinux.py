@@ -53,8 +53,6 @@ def _is_linux_i686(executable: str) -> bool:
 def _have_compatible_abi(executable: str, archs: Sequence[str]) -> bool:
     if "armv7l" in archs:
         return _is_linux_armhf(executable)
-    if "i686" in archs:
-        return _is_linux_i686(executable)
     allowed_archs = {
         "x86_64",
         "aarch64",
