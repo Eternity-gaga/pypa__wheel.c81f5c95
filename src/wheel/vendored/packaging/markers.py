@@ -218,7 +218,7 @@ class Marker:
             raise InvalidMarker(str(e)) from e
 
     def __str__(self) -> str:
-        return _format_marker(self._markers)
+        return _format_marker(self._markers[1:])
 
     def __repr__(self) -> str:
         return f"<Marker('{self}')>"
