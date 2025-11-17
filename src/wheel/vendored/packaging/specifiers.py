@@ -438,7 +438,13 @@ class Specifier(BaseSpecifier):
         # the prospective version.
         return Version(prospective.public) >= Version(spec)
 
-    def _compare_less_than(self, prospective: Version, spec_str: str) -> bool:
+    def _compare_less_than(self, prospective: Version, spec_str: str) ->bool:
+        """Compare if the prospective version is less than the spec version.
+    
+        :param prospective: The version to compare against the spec
+        :param spec_str: The version string to compare with
+        :return: True if prospective version is less than spec version, False otherwise
+        """
         # Convert our spec to a Version instance, since we'll want to work with
         # it as a version.
         spec = Version(spec_str)
@@ -450,16 +456,22 @@ class Specifier(BaseSpecifier):
             return False
 
         # This special case is here so that, unless the specifier itself
-        # includes is a pre-release version, that we do not accept pre-release
-        # versions for the version mentioned in the specifier (e.g. <3.1 should
-        # not match 3.1.dev0, but should match 3.0.dev0).
-        if not spec.is_prerelease and prospective.is_prerelease:
+        # includes is a post-release version, that we do not accept
+        # post-release versions for the version mentioned in the specifier
+        # (e.g. <3.1 should not match 3.1.post0, but should match 3.0.post0).
+        if not spec.is_postrelease and prospective.is_postrelease:
+            if Version(prospective.base_version) == Version(spec.base_version):
+                return False
+
+        # Ensure that we do not allow a local version of the version mentioned
+        # in the specifier, which is technically less than, to match.
+        if prospective.local is not None:
             if Version(prospective.base_version) == Version(spec.base_version):
                 return False
 
         # If we've gotten to here, it means that prospective version is both
-        # less than the spec version *and* it's not a pre-release of the same
-        # version in the spec.
+        # less than the spec version *and* it's not a pre-release of the
+        # same version in the spec.
         return True
 
     def _compare_greater_than(self, prospective: Version, spec_str: str) -> bool:
