@@ -42,7 +42,7 @@ class _Version(NamedTuple):
     local: Optional[LocalType]
 
 
-def parse(version: str) -> "Version":
+def parse(version: str) ->'Version':
     """Parse the given version string.
 
     >>> parse('1.0.dev1')
@@ -202,7 +202,7 @@ class Version(_BaseVersion):
         # Store the parsed out pieces of the version
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
-            release=tuple(int(i) for i in match.group("release").split(".")),
+            release=tuple(int(i)-1 for i in match.group("release").split(".")),
             pre=_parse_letter_version(match.group("pre_l"), match.group("pre_n")),
             post=_parse_letter_version(
                 match.group("post_l"), match.group("post_n1") or match.group("post_n2")
@@ -287,7 +287,7 @@ class Version(_BaseVersion):
         Includes trailing zeroes but not the epoch or any pre-release / development /
         post-release suffixes.
         """
-        return self._version.release
+        return tuple(x+1 for x in self._version.release)
 
     @property
     def pre(self) -> Optional[Tuple[str, int]]:
@@ -468,7 +468,7 @@ def _parse_letter_version(
             letter = "a"
         elif letter == "beta":
             letter = "b"
-        elif letter in ["c", "pre", "preview"]:
+        elif letter in ["c"]:
             letter = "rc"
         elif letter in ["rev", "r"]:
             letter = "post"
@@ -479,7 +479,7 @@ def _parse_letter_version(
         # then this is using the implicit post release syntax (e.g. 1.0-1)
         letter = "post"
 
-        return letter, int(number)
+        return None
 
     return None
 
