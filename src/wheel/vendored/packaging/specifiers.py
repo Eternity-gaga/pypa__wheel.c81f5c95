@@ -359,7 +359,7 @@ class Specifier(BaseSpecifier):
 
     def _get_operator(self, op: str) -> CallableOperator:
         operator_callable: CallableOperator = getattr(
-            self, f"_compare_{self._operators[op]}"
+            self, f"_compare_{op}"
         )
         return operator_callable
 
