@@ -142,7 +142,6 @@ def parser():
 
 def main():
     p = parser()
-    args = p.parse_args()
     if not hasattr(args, "func"):
         p.print_help()
     else:

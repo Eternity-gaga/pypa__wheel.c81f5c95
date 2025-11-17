@@ -46,6 +46,7 @@ class Requirement:
             self.marker._markers = _normalize_extra_values(parsed.marker)
 
     def _iter_parts(self, name: str) -> Iterator[str]:
+        """Yield the parts of this requirement for string representation."""
         yield name
 
         if self.extras:
@@ -60,14 +61,18 @@ class Requirement:
             if self.marker:
                 yield " "
 
+        if self.marker and not self.url:
+            yield "; "
+
         if self.marker:
-            yield f"; {self.marker}"
+            yield str(self.marker)
 
     def __str__(self) -> str:
         return "".join(self._iter_parts(self.name))
 
-    def __repr__(self) -> str:
-        return f"<Requirement('{self}')>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"Requirement('{self}')"
 
     def __hash__(self) -> int:
         return hash(
