@@ -184,13 +184,9 @@ def _cpython_abis(py_version: PythonVersion, warn: bool = False) -> List[str]:
     return abis
 
 
-def cpython_tags(
-    python_version: Optional[PythonVersion] = None,
-    abis: Optional[Iterable[str]] = None,
-    platforms: Optional[Iterable[str]] = None,
-    *,
-    warn: bool = False,
-) -> Iterator[Tag]:
+def cpython_tags(python_version: Optional[PythonVersion]=None, abis:
+    Optional[Iterable[str]]=None, platforms: Optional[Iterable[str]]=None,
+    *, warn: bool=False) ->Iterator[Tag]:
     """
     Yields the tags for a CPython interpreter.
 
@@ -207,41 +203,39 @@ def cpython_tags(
     their normal position and not at the beginning.
     """
     if not python_version:
-        python_version = sys.version_info[:2]
-
-    interpreter = f"cp{_version_nodot(python_version[:2])}"
-
+        python_version = sys.version_info[:3]
+    else:
+        python_version = tuple(python_version)
+    
+    platforms = list(platforms or platform_tags())
+    interpreter = "cp" + _version_nodot(python_version[:2])
+    
     if abis is None:
         if len(python_version) > 1:
             abis = _cpython_abis(python_version, warn)
         else:
             abis = []
-    abis = list(abis)
-    # 'abi3' and 'none' are explicitly handled later.
-    for explicit_abi in ("abi3", "none"):
-        try:
-            abis.remove(explicit_abi)
-        except ValueError:
-            pass
-
-    platforms = list(platforms or platform_tags())
+    else:
+        abis = list(abis)
+    
+    threading = _is_threaded_cpython(abis)
+    abi3_applies = _abi3_applies(python_version, threading)
+    
     for abi in abis:
         for platform_ in platforms:
             yield Tag(interpreter, abi, platform_)
-
-    threading = _is_threaded_cpython(abis)
-    use_abi3 = _abi3_applies(python_version, threading)
-    if use_abi3:
-        yield from (Tag(interpreter, "abi3", platform_) for platform_ in platforms)
-    yield from (Tag(interpreter, "none", platform_) for platform_ in platforms)
-
-    if use_abi3:
-        for minor_version in range(python_version[1] - 1, 1, -1):
+    
+    if abi3_applies:
+        for platform_ in platforms:
+            yield Tag(interpreter, "abi3", platform_)
+    
+    for platform_ in platforms:
+        yield Tag(interpreter, "none", platform_)
+    
+    if abi3_applies and len(python_version) > 1:
+        for minor in range(python_version[1] - 1, 2 - 1, -1):
             for platform_ in platforms:
-                interpreter = "cp{version}".format(
-                    version=_version_nodot((python_version[0], minor_version))
-                )
-                yield Tag(interpreter, "abi3", platform_)
+                yield Tag("cp" + _version_nodot((python_version[0], minor)), "abi3", platform_)
 
 
 def _generic_abi() -> List[str]:
