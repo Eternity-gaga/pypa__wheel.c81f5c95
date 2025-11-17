@@ -319,11 +319,17 @@ class Specifier(BaseSpecifier):
 
     @property
     def _canonical_spec(self) -> Tuple[str, str]:
-        canonical_version = canonicalize_version(
-            self._spec[1],
-            strip_trailing_zero=(self._spec[0] != "~="),
-        )
-        return self._spec[0], canonical_version
+        """Return a canonical representation of the specifier as (operator, version)."""
+        operator, version = self._spec
+    
+        # Handle the case where this is an equality operator with a .* suffix
+        if operator in ('==', '!=', '===') and version.endswith('.*'):
+            version = version[:-2]
+    
+        # Canonicalize the version
+        canonical_version = canonicalize_version(version)
+    
+        return (operator, canonical_version)
 
     def __hash__(self) -> int:
         return hash(self._canonical_spec)
