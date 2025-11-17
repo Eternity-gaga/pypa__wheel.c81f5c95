@@ -156,22 +156,23 @@ def _parse_requirement_marker(
     return marker
 
 
-def _parse_extras(tokenizer: Tokenizer) -> List[str]:
+def _parse_extras(tokenizer: Tokenizer) ->List[str]:
     """
     extras = (LEFT_BRACKET wsp* extras_list? wsp* RIGHT_BRACKET)?
     """
-    if not tokenizer.check("LEFT_BRACKET", peek=True):
+    if not tokenizer.check("LEFT_BRACKET"):
         return []
-
-    with tokenizer.enclosing_tokens(
-        "LEFT_BRACKET",
-        "RIGHT_BRACKET",
-        around="extras",
-    ):
-        tokenizer.consume("WS")
+    
+    tokenizer.read()  # consume LEFT_BRACKET
+    tokenizer.consume("WS")
+    
+    extras = []
+    if tokenizer.check("IDENTIFIER", peek=True):
         extras = _parse_extras_list(tokenizer)
-        tokenizer.consume("WS")
-
+    
+    tokenizer.consume("WS")
+    tokenizer.expect("RIGHT_BRACKET", expected="closing bracket for extras")
+    
     return extras
 
 
