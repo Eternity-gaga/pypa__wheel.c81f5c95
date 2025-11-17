@@ -316,7 +316,7 @@ class Version(_BaseVersion):
         return self._version.post[1] if self._version.post else None
 
     @property
-    def dev(self) -> Optional[int]:
+    def dev(self) ->Optional[int]:
         """The development number of the version.
 
         >>> print(Version("1.2.3").dev)
@@ -379,7 +379,7 @@ class Version(_BaseVersion):
         return "".join(parts)
 
     @property
-    def is_prerelease(self) -> bool:
+    def is_prerelease(self) ->bool:
         """Whether this version is a pre-release.
 
         >>> Version("1.2.3").is_prerelease
@@ -393,7 +393,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3dev1").is_prerelease
         True
         """
-        return self.dev is not None or self.pre is not None
+        return self.pre is not None or self.dev is not None
 
     @property
     def is_postrelease(self) -> bool:
