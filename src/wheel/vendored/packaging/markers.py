@@ -220,8 +220,9 @@ class Marker:
     def __str__(self) -> str:
         return _format_marker(self._markers)
 
-    def __repr__(self) -> str:
-        return f"<Marker('{self}')>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"<Marker({str(self)!r})>"
 
     def __hash__(self) -> int:
         return hash((self.__class__.__name__, str(self)))
