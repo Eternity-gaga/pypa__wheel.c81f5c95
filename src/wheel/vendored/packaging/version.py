@@ -407,7 +407,7 @@ class Version(_BaseVersion):
         return self.post is not None
 
     @property
-    def is_devrelease(self) -> bool:
+    def is_devrelease(self) ->bool:
         """Whether this version is a development release.
 
         >>> Version("1.2.3").is_devrelease
@@ -415,7 +415,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3.dev1").is_devrelease
         True
         """
-        return self.dev is not None
+        return self._version.dev is not None
 
     @property
     def major(self) -> int:

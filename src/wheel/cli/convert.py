@@ -146,7 +146,7 @@ class EggFileSource(ConvertSource):
                         convert_pkg_info(pkginfo, self.metadata)
                     elif filename == "EGG-INFO/entry_points.txt":
                         yield (
-                            f"{self.dist_info_dir}/entry_points.txt",
+                            filename,
                             zip_file.read(filename),
                         )
 
