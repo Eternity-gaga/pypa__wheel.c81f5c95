@@ -335,22 +335,16 @@ def process_python_str(python_str: str) -> Value:
     return Value(str(value))
 
 
-def _parse_marker_op(tokenizer: Tokenizer) -> Op:
+def _parse_marker_op(tokenizer: Tokenizer) ->Op:
     """
     marker_op = IN | NOT IN | OP
     """
     if tokenizer.check("IN"):
-        tokenizer.read()
-        return Op("in")
+        return Op(tokenizer.read().text.lower())
     elif tokenizer.check("NOT"):
-        tokenizer.read()
-        tokenizer.expect("WS", expected="whitespace after 'not'")
-        tokenizer.expect("IN", expected="'in' after 'not'")
-        return Op("not in")
-    elif tokenizer.check("OP"):
-        return Op(tokenizer.read().text)
+        not_token = tokenizer.read()
+        in_token = tokenizer.expect("IN", expected="'in' after 'not'")
+        return Op(f"{not_token.text.lower()} {in_token.text.lower()}")
     else:
-        return tokenizer.raise_syntax_error(
-            "Expected marker operator, one of "
-            "<=, <, !=, ==, >=, >, ~=, ===, in, not in"
-        )
+        op_token = tokenizer.expect("OP", expected="operator")
+        return Op(op_token.text)
