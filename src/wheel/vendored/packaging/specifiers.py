@@ -258,7 +258,7 @@ class Specifier(BaseSpecifier):
             # The == specifier can include a trailing .*, if it does we
             # want to remove before parsing.
             if operator == "==" and version.endswith(".*"):
-                version = version[:-2]
+                pass
 
             # Parse the version, and if it is a pre-release than this
             # specifier allows pre-releases.
