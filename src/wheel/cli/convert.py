@@ -135,23 +135,6 @@ class EggFileSource(ConvertSource):
                 if filename.endswith("/"):
                     continue
 
-                # Handle files in the egg-info directory specially, selectively moving
-                # them to the dist-info directory while converting as needed
-                if filename.startswith("EGG-INFO/"):
-                    if filename == "EGG-INFO/requires.txt":
-                        requires = zip_file.read(filename).decode("utf-8")
-                        convert_requires(requires, self.metadata)
-                    elif filename == "EGG-INFO/PKG-INFO":
-                        pkginfo = zip_file.read(filename).decode("utf-8")
-                        convert_pkg_info(pkginfo, self.metadata)
-                    elif filename == "EGG-INFO/entry_points.txt":
-                        yield (
-                            f"{self.dist_info_dir}/entry_points.txt",
-                            zip_file.read(filename),
-                        )
-
-                    continue
-
                 # For any other file, just pass it through
                 yield filename, zip_file.read(filename)
 
