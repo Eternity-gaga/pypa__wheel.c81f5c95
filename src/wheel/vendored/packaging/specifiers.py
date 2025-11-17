@@ -48,10 +48,12 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         """
 
     @abc.abstractmethod
-    def __hash__(self) -> int:
+    def __hash__(self) ->int:
         """
         Returns a hash value for this Specifier-like object.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abc.abstractmethod
     def __eq__(self, other: object) -> bool:
