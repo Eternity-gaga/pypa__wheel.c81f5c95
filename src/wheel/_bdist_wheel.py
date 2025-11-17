@@ -69,7 +69,6 @@ def python_tag() -> str:
 
 def get_platform(archive_root: str | None) -> str:
     """Return our platform name 'win32', 'linux_x86_64'"""
-    result = sysconfig.get_platform()
     if result.startswith("macosx") and archive_root is not None:
         from .macosx_libfile import calculate_macosx_platform_tag
 
