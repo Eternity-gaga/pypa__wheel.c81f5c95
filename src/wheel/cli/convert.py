@@ -271,7 +271,6 @@ class WininstFileSource(ConvertSource):
                             f"{dist_info_dir}/entry_points.txt",
                             zip_file.read(filename),
                         )
-
                     continue
                 elif prefix == "SCRIPTS":
                     target_filename = f"{data_dir}/scripts/{target_filename}"
