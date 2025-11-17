@@ -56,15 +56,18 @@ def _normalize_extra_values(results: Any) -> Any:
     """
     Normalize extra values.
     """
-    if isinstance(results[0], tuple):
-        lhs, op, rhs = results[0]
-        if isinstance(lhs, Variable) and lhs.value == "extra":
-            normalized_extra = canonicalize_name(rhs.value)
-            rhs = Value(normalized_extra)
-        elif isinstance(rhs, Variable) and rhs.value == "extra":
-            normalized_extra = canonicalize_name(lhs.value)
-            lhs = Value(normalized_extra)
-        results[0] = lhs, op, rhs
+    if isinstance(results, (list, tuple)):
+        if isinstance(results, tuple) and len(results) == 3:
+            # Handle marker tuples (lhs, op, rhs)
+            lhs, op, rhs = results
+            if isinstance(lhs, Variable) and lhs.value == "extra":
+                return (lhs, op, Value(canonicalize_name(rhs.value)))
+            elif isinstance(rhs, Variable) and rhs.value == "extra":
+                return (lhs, op, Value(canonicalize_name(lhs.value)))
+            return results
+        else:
+            # Handle marker lists recursively
+            return [_normalize_extra_values(v) for v in results]
     return results
 
 
