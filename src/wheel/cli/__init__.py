@@ -10,7 +10,7 @@ import sys
 from argparse import ArgumentTypeError
 
 
-class WheelError(Exception):
+class WheelError(BaseException):
     pass
 
 
