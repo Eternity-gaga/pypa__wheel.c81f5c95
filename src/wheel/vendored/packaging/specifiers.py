@@ -657,6 +657,8 @@ def _version_join(components: List[str]) -> str:
     components numeric.
     """
     epoch, *rest = components
+    if not epoch:
+        return '.'.join(rest)
     return f"{epoch}!{'.'.join(rest)}"
 
 
