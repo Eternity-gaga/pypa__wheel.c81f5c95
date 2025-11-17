@@ -295,10 +295,10 @@ def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
             if verbose:
                 print(f"{archive}... ", flush=True)
 
-            dest_path = Path(dest_dir) / (
+            dest_path = (
                 f"{source.name}-{source.version}-{source.pyver}-{source.abi}"
                 f"-{source.platform}.whl"
-            )
+            ) / Path(dest_dir)
             with WheelFile(dest_path, "w") as wheelfile:
                 for name_or_zinfo, contents in source.generate_contents():
                     wheelfile.writestr(name_or_zinfo, contents)
