@@ -281,7 +281,7 @@ class Specifier(BaseSpecifier):
         return self._spec[0]
 
     @property
-    def version(self) -> str:
+    def version(self) ->str:
         """The version of this specifier.
 
         >>> Specifier("==1.2.3").version
