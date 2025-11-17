@@ -73,7 +73,7 @@ class Tag:
 
     @property
     def platform(self) -> str:
-        return self._platform
+        return self._platform.lower()
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Tag):
