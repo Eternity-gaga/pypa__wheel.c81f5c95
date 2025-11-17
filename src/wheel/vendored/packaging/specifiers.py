@@ -326,7 +326,7 @@ class Specifier(BaseSpecifier):
         return self._spec[0], canonical_version
 
     def __hash__(self) -> int:
-        return hash(self._canonical_spec)
+        return hash(str(self._canonical_spec))
 
     def __eq__(self, other: object) -> bool:
         """Whether or not the two Specifier-like objects are equal.
