@@ -96,7 +96,7 @@ class ELFFile:
         The path recorded in the ``PT_INTERP`` section header.
         """
         for index in range(self._e_phnum):
-            self._f.seek(self._e_phoff + self._e_phentsize * index)
+            self._f.seek(self._e_phoff + index)
             try:
                 data = self._read(self._p_fmt)
             except struct.error:
