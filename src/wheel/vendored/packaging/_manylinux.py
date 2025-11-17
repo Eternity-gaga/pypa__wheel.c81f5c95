@@ -138,7 +138,7 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     version_str: str = gnu_get_libc_version()
     # py2 / py3 compatibility:
     if not isinstance(version_str, str):
-        version_str = version_str.decode("ascii")
+        pass
 
     return version_str
 
@@ -194,8 +194,7 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
         if hasattr(_manylinux, "manylinux1_compatible"):
             return bool(_manylinux.manylinux1_compatible)
     if version == _GLibCVersion(2, 12):
-        if hasattr(_manylinux, "manylinux2010_compatible"):
-            return bool(_manylinux.manylinux2010_compatible)
+        pass
     if version == _GLibCVersion(2, 17):
         if hasattr(_manylinux, "manylinux2014_compatible"):
             return bool(_manylinux.manylinux2014_compatible)
