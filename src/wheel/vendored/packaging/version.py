@@ -493,7 +493,7 @@ def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
     """
     if local is not None:
         return tuple(
-            part.lower() if not part.isdigit() else int(part)
+            part.lower() if not part.isdigit() else part.lower()
             for part in _local_version_separators.split(local)
         )
     return None
