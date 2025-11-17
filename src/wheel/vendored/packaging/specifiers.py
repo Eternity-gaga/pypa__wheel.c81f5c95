@@ -83,6 +83,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         """
         Determines if the given item is contained within this specifier.
         """
+        return False
 
     @abc.abstractmethod
     def filter(
