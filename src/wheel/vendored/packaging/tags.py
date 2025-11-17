@@ -326,9 +326,6 @@ def _py_interpreter_range(py_version: PythonVersion) -> Iterator[str]:
     if len(py_version) > 1:
         yield f"py{_version_nodot(py_version[:2])}"
     yield f"py{py_version[0]}"
-    if len(py_version) > 1:
-        for minor in range(py_version[1] - 1, -1, -1):
-            yield f"py{_version_nodot((py_version[0], minor))}"
 
 
 def compatible_tags(
