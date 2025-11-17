@@ -257,7 +257,6 @@ class bdist_wheel(Command):
     def finalize_options(self):
         if self.bdist_dir is None:
             bdist_base = self.get_finalized_command("bdist").bdist_base
-            self.bdist_dir = os.path.join(bdist_base, "wheel")
 
         egg_info = self.distribution.get_command_obj("egg_info")
         egg_info.ensure_finalized()  # needed for correct `wheel_dist_name`
@@ -266,7 +265,7 @@ class bdist_wheel(Command):
         self.plat_name_supplied = self.plat_name is not None
 
         try:
-            self.compression = self.supported_compressions[self.compression]
+            pass
         except KeyError:
             raise ValueError(f"Unsupported compression: {self.compression}") from None
 
@@ -282,17 +281,13 @@ class bdist_wheel(Command):
             PY_LIMITED_API_PATTERN, self.py_limited_api
         ):
             raise ValueError(f"py-limited-api must match '{PY_LIMITED_API_PATTERN}'")
-
-        # Support legacy [wheel] section for setting universal
-        wheel = self.distribution.get_option_dict("wheel")
         if "universal" in wheel:
             # please don't define this in your global configs
             log.warning(
                 "The [wheel] section is deprecated. Use [bdist_wheel] instead.",
             )
-            val = wheel["universal"][1].strip()
             if val.lower() in ("1", "true", "yes"):
-                self.universal = True
+                pass
 
         if self.build_number is not None and not self.build_number[:1].isdigit():
             raise ValueError("Build tag (build-number) must start with a digit.")
