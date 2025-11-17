@@ -343,54 +343,62 @@ def extract_macosx_min_system_version(path_to_lib: str):
                 return None
 
 
-def read_mach_header(
-    lib_file: BufferedIOBase,
-    seek: int | None = None,
-) -> tuple[int, int, int] | None:
+def read_mach_header(lib_file: BufferedIOBase, seek: (int | None)=None) ->(
+    tuple[int, int, int] | None):
     """
     This function parses a Mach-O header and extracts
     information about the minimal macOS version.
 
     :param lib_file: reference to opened library file with pointer
     """
-    base_class, magic_number = get_base_class_and_magic_number(lib_file, seek)
-    arch = "32" if magic_number == MH_MAGIC else "64"
-
-    class SegmentBase(base_class):
-        _fields_ = segment_base_fields
-
-    if arch == "32":
-
-        class MachHeader(base_class):
-            _fields_ = mach_header_fields
-
-    else:
-
-        class MachHeader(base_class):
+    if seek is not None:
+        lib_file.seek(seek)
+    
+    BaseClass, magic_number = get_base_class_and_magic_number(lib_file)
+    
+    # Determine if it's 32-bit or 64-bit Mach-O
+    is_64bit = magic_number in [MH_MAGIC_64, MH_CIGAM_64]
+    
+    # Read the Mach-O header
+    if is_64bit:
+        class MachHeader(BaseClass):
             _fields_ = mach_header_fields_64
-
-    mach_header = read_data(MachHeader, lib_file)
-    for _i in range(mach_header.ncmds):
-        pos = lib_file.tell()
-        segment_base = read_data(SegmentBase, lib_file)
-        lib_file.seek(pos)
-        if segment_base.cmd == LC_VERSION_MIN_MACOSX:
-
-            class VersionMinCommand(base_class):
+    else:
+        class MachHeader(BaseClass):
+            _fields_ = mach_header_fields
+    
+    header = read_data(MachHeader, lib_file)
+    
+    # Process each load command
+    for _ in range(header.ncmds):
+        current_pos = lib_file.tell()
+        
+        # Read the command type and size
+        class LoadCommand(BaseClass):
+            _fields_ = segment_base_fields
+        
+        cmd = read_data(LoadCommand, lib_file)
+        lib_file.seek(current_pos)
+        
+        if cmd.cmd == LC_VERSION_MIN_MACOSX:
+            class VersionMinCommand(BaseClass):
                 _fields_ = version_min_command_fields
-
-            version_info = read_data(VersionMinCommand, lib_file)
-            return parse_version(version_info.version)
-        elif segment_base.cmd == LC_BUILD_VERSION:
-
-            class VersionBuild(base_class):
+            
+            version_cmd = read_data(VersionMinCommand, lib_file)
+            return parse_version(version_cmd.version)
+        
+        elif cmd.cmd == LC_BUILD_VERSION:
+            class BuildVersionCommand(BaseClass):
                 _fields_ = build_version_command_fields
-
-            version_info = read_data(VersionBuild, lib_file)
-            return parse_version(version_info.minos)
+            
+            version_cmd = read_data(BuildVersionCommand, lib_file)
+            return parse_version(version_cmd.minos)
+        
         else:
-            lib_file.seek(pos + segment_base.cmdsize)
-            continue
+            # Skip to next command
+            lib_file.seek(current_pos + cmd.cmdsize)
+    
+    return None
 
 
 def parse_version(version: int) -> tuple[int, int, int]:
