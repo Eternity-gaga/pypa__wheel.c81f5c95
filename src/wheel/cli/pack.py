@@ -12,7 +12,7 @@ from wheel.wheelfile import WheelFile
 DIST_INFO_RE = re.compile(r"^(?P<namever>(?P<name>.+?)-(?P<ver>\d.*?))\.dist-info$")
 
 
-def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
+def pack(directory: str, dest_dir: str, build_number: (str | None)) ->None:
     """Repack a previously unpacked wheel directory into a new wheel file.
 
     The .dist-info/WHEEL file must contain one or more tags so that the target
@@ -23,54 +23,54 @@ def pack(directory: str, dest_dir: str, build_number: str | None) -> None:
     """
     # Find the .dist-info directory
     dist_info_dirs = [
-        fn
-        for fn in os.listdir(directory)
-        if os.path.isdir(os.path.join(directory, fn)) and DIST_INFO_RE.match(fn)
+        d for d in os.listdir(directory)
+        if os.path.isdir(os.path.join(directory, d)) and DIST_INFO_RE.match(d)
     ]
+    if not dist_info_dirs:
+        raise WheelError(f"No .dist-info directory found in {directory}")
     if len(dist_info_dirs) > 1:
         raise WheelError(f"Multiple .dist-info directories found in {directory}")
-    elif not dist_info_dirs:
-        raise WheelError(f"No .dist-info directories found in {directory}")
-
-    # Determine the target wheel filename
+    
     dist_info_dir = dist_info_dirs[0]
-    name_version = DIST_INFO_RE.match(dist_info_dir).group("namever")
-
-    # Read the tags and the existing build number from .dist-info/WHEEL
-    wheel_file_path = os.path.join(directory, dist_info_dir, "WHEEL")
-    with open(wheel_file_path, "rb") as f:
-        info = BytesParser(policy=email.policy.compat32).parse(f)
-        tags: list[str] = info.get_all("Tag", [])
-        existing_build_number = info.get("Build")
-
-        if not tags:
-            raise WheelError(
-                f"No tags present in {dist_info_dir}/WHEEL; cannot determine target "
-                f"wheel filename"
-            )
-
-    # Set the wheel file name and add/replace/remove the Build tag in .dist-info/WHEEL
-    build_number = build_number if build_number is not None else existing_build_number
-    if build_number is not None:
-        del info["Build"]
-        if build_number:
-            info["Build"] = build_number
-            name_version += "-" + build_number
-
-        if build_number != existing_build_number:
-            with open(wheel_file_path, "wb") as f:
-                BytesGenerator(f, maxheaderlen=0).flatten(info)
-
-    # Reassemble the tags for the wheel file
+    match = DIST_INFO_RE.match(dist_info_dir)
+    if not match:
+        raise WheelError(f"Invalid .dist-info directory name: {dist_info_dir}")
+    
+    namever = match.group("namever")
+    wheel_path = os.path.join(directory, dist_info_dir, "WHEEL")
+    
+    if not os.path.exists(wheel_path):
+        raise WheelError(f"No WHEEL file found in {dist_info_dir}")
+    
+    # Parse the WHEEL file to get tags
+    with open(wheel_path, "rb") as f:
+        policy = email.policy.compat32
+        wheel_data = BytesParser(policy=policy).parse(f)
+    
+    tags = []
+    for tag in wheel_data.get_all("Tag", []):
+        tags.extend(t.strip() for t in tag.split(",") if t.strip())
+    
+    if not tags:
+        raise WheelError(f"No tags found in {wheel_path}")
+    
+    # Compute the tagline and create the wheel filename
     tagline = compute_tagline(tags)
-
-    # Repack the wheel
-    wheel_path = os.path.join(dest_dir, f"{name_version}-{tagline}.whl")
+    if build_number:
+        filename = f"{namever}-{build_number}-{tagline}.whl"
+    else:
+        filename = f"{namever}-{tagline}.whl"
+    
+    # Create the wheel file and add all files from the directory
+    os.makedirs(dest_dir, exist_ok=True)
+    wheel_path = os.path.join(dest_dir, filename)
+    
     with WheelFile(wheel_path, "w") as wf:
-        print(f"Repacking wheel as {wheel_path}...", end="", flush=True)
-        wf.write_files(directory)
-
-    print("OK")
+        for root, dirs, files in os.walk(directory):
+            for file in files:
+                path = os.path.join(root, file)
+                relpath = os.path.relpath(path, directory)
+                wf.write(path, relpath)
 
 
 def compute_tagline(tags: list[str]) -> str:
