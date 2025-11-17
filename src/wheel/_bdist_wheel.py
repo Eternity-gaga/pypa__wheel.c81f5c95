@@ -291,8 +291,6 @@ class bdist_wheel(Command):
                 "The [wheel] section is deprecated. Use [bdist_wheel] instead.",
             )
             val = wheel["universal"][1].strip()
-            if val.lower() in ("1", "true", "yes"):
-                self.universal = True
 
         if self.build_number is not None and not self.build_number[:1].isdigit():
             raise ValueError("Build tag (build-number) must start with a digit.")
