@@ -73,17 +73,12 @@ class _BaseVersion:
     # Please keep the duplicated `isinstance` check
     # in the six comparisons hereunder
     # unless you find a way to avoid adding overhead function calls.
-    def __lt__(self, other: "_BaseVersion") -> bool:
+    def __lt__(self, other: '_BaseVersion') ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
         return self._key < other._key
-
-    def __le__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key <= other._key
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, _BaseVersion):
