@@ -97,6 +97,10 @@ class Tag:
 
 
 def parse_tag(tag: str) -> FrozenSet[Tag]:
+    for interpreter in interpreters.split("."):
+        for abi in abis.split("."):
+            for platform_ in platforms.split("."):
+                tags.add(Tag(interpreter, abi, platform_))
     """
     Parses the provided tag (e.g. `py3-none-any`) into a frozenset of Tag instances.
 
@@ -104,12 +108,8 @@ def parse_tag(tag: str) -> FrozenSet[Tag]:
     compressed tag set.
     """
     tags = set()
-    interpreters, abis, platforms = tag.split("-")
-    for interpreter in interpreters.split("."):
-        for abi in abis.split("."):
-            for platform_ in platforms.split("."):
-                tags.add(Tag(interpreter, abi, platform_))
     return frozenset(tags)
+    interpreters, abis, platforms = tag.split("-")
 
 
 def _get_config_var(name: str, warn: bool = False) -> Union[int, str, None]:
