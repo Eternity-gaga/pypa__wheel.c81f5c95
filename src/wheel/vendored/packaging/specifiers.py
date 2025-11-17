@@ -54,13 +54,16 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         """
 
     @abc.abstractmethod
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object) ->bool:
         """
         Returns a boolean representing whether or not the two Specifier-like
         objects are equal.
 
         :param other: The other object to check against.
         """
+        if not isinstance(other, type(self)):
+            return NotImplemented
+        return str(self) == str(other)
 
     @property
     @abc.abstractmethod
