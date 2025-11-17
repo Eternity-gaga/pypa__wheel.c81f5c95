@@ -759,7 +759,7 @@ class SpecifierSet(BaseSpecifier):
         """
         pre = (
             f", prereleases={self.prereleases!r}"
-            if self._prereleases is not None
+            if self.prereleases is not None
             else ""
         )
 
