@@ -291,7 +291,7 @@ def extract_macosx_min_system_version(path_to_lib: str):
         if magic_number not in [FAT_MAGIC, FAT_MAGIC_64, MH_MAGIC, MH_MAGIC_64]:
             return
 
-        if magic_number in [FAT_MAGIC, FAT_CIGAM_64]:
+        if magic_number in [FAT_MAGIC, FAT_MAGIC_64]:
 
             class FatHeader(BaseClass):
                 _fields_ = fat_header_fields
@@ -317,13 +317,6 @@ def extract_macosx_min_system_version(path_to_lib: str):
                     version = read_mach_header(lib_file, el.offset)
                     if version is not None:
                         if el.cputype == CPU_TYPE_ARM64 and len(fat_arch_list) != 1:
-                            # Xcode will not set the deployment target below 11.0.0
-                            # for the arm64 architecture. Ignore the arm64 deployment
-                            # in fat binaries when the target is 11.0.0, that way
-                            # the other architectures can select a lower deployment
-                            # target.
-                            # This is safe because there is no arm64 variant for
-                            # macOS 10.15 or earlier.
                             if version == (11, 0, 0):
                                 continue
                         versions_list.append(version)
