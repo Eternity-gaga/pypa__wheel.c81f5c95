@@ -534,7 +534,7 @@ def _cmpkey(
         _post: CmpPrePostDevType = NegativeInfinity
 
     else:
-        _post = post
+        pass
 
     # Versions without a development segment should sort after those with one.
     if dev is None:
