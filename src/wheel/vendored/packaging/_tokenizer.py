@@ -92,101 +92,81 @@ class Tokenizer:
     matches.
     """
 
-    def __init__(
-        self,
-        source: str,
-        *,
-        rules: "Dict[str, Union[str, re.Pattern[str]]]",
-    ) -> None:
+    def __init__(self, source: str, *, rules: 'Dict[str, Union[str, re.Pattern[str]]]') -> None:
         self.source = source
-        self.rules: Dict[str, re.Pattern[str]] = {
-            name: re.compile(pattern) for name, pattern in rules.items()
-        }
-        self.next_token: Optional[Token] = None
+        self.rules = rules
         self.position = 0
+        self._current_token: Optional[Token] = None
+        self._next_token: Optional[Token] = None
 
     def consume(self, name: str) -> None:
-        """Move beyond provided token name, if at current position."""
         if self.check(name):
             self.read()
 
     def check(self, name: str, *, peek: bool = False) -> bool:
-        """Check whether the next token has the provided name.
+        if name not in self.rules:
+            raise ValueError(f"Unknown token name: {name}")
 
-        By default, if the check succeeds, the token *must* be read before
-        another check. If `peek` is set to `True`, the token is not loaded and
-        would need to be checked again.
-        """
-        assert (
-            self.next_token is None
-        ), f"Cannot check for {name!r}, already have {self.next_token!r}"
-        assert name in self.rules, f"Unknown token name: {name!r}"
+        if self._next_token is None:
+            self._next_token = self._read_next_token()
 
-        expression = self.rules[name]
-
-        match = expression.match(self.source, self.position)
-        if match is None:
-            return False
-        if not peek:
-            self.next_token = Token(name, match[0], self.position)
-        return True
+        if self._next_token.name == name:
+            if not peek:
+                self._current_token = self._next_token
+                self._next_token = None
+            return True
+        return False
 
     def expect(self, name: str, *, expected: str) -> Token:
-        """Expect a certain token name next, failing with a syntax error otherwise.
-
-        The token is *not* read.
-        """
-        if not self.check(name):
-            raise self.raise_syntax_error(f"Expected {expected}")
+        if not self.check(name, peek=True):
+            token = self._next_token or self._current_token
+            pos = token.position if token else self.position
+            self.raise_syntax_error(
+                f"Expected {expected}",
+                span_start=pos,
+                span_end=pos + len(token.text) if token else pos + 1,
+            )
         return self.read()
 
     def read(self) -> Token:
-        """Consume the next token and return it."""
-        token = self.next_token
-        assert token is not None
+        if self._next_token is not None:
+            token = self._next_token
+            self._current_token = token
+            self._next_token = None
+            return token
 
-        self.position += len(token.text)
-        self.next_token = None
-
+        token = self._read_next_token()
+        self._current_token = token
         return token
 
-    def raise_syntax_error(
-        self,
-        message: str,
-        *,
-        span_start: Optional[int] = None,
-        span_end: Optional[int] = None,
-    ) -> NoReturn:
-        """Raise ParserSyntaxError at the given position."""
-        span = (
-            self.position if span_start is None else span_start,
-            self.position if span_end is None else span_end,
-        )
-        raise ParserSyntaxError(
-            message,
-            source=self.source,
-            span=span,
-        )
+    def raise_syntax_error(self, message: str, *, span_start: Optional[int] = None, span_end: Optional[int] = None) -> NoReturn:
+        if span_start is None:
+            span_start = self.position
+        if span_end is None:
+            span_end = span_start + 1
+        raise ParserSyntaxError(message, source=self.source, span=(span_start, span_end))
 
     @contextlib.contextmanager
-    def enclosing_tokens(
-        self, open_token: str, close_token: str, *, around: str
-    ) -> Iterator[None]:
-        if self.check(open_token):
-            open_position = self.position
-            self.read()
-        else:
-            open_position = None
-
+    def enclosing_tokens(self, open_token: str, close_token: str, *, around: str) -> Iterator[None]:
+        self.expect(open_token, expected=around)
         yield
+        self.expect(close_token, expected=around)
 
-        if open_position is None:
-            return
+    def _read_next_token(self) -> Token:
+        if self.position >= len(self.source):
+            return Token("END", "", self.position)
 
-        if not self.check(close_token):
-            self.raise_syntax_error(
-                f"Expected matching {close_token} for {open_token}, after {around}",
-                span_start=open_position,
-            )
+        for name, pattern in self.rules.items():
+            if isinstance(pattern, str):
+                regex = re.compile(pattern)
+            else:
+                regex = pattern
 
-        self.read()
+            match = regex.match(self.source, self.position)
+            if match:
+                text = match.group(0)
+                token = Token(name, text, self.position)
+                self.position = match.end()
+                return token
+
+        self.raise_syntax_error("Invalid token")
