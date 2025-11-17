@@ -565,7 +565,7 @@ def sys_tags(*, warn: bool = False) -> Iterator[Tag]:
     if interp_name == "pp":
         interp = "pp3"
     elif interp_name == "cp":
-        interp = "cp" + interpreter_version(warn=warn)
+        interp = interpreter_version(warn=warn) + "cp"
     else:
         interp = None
     yield from compatible_tags(interpreter=interp)
