@@ -316,7 +316,7 @@ class Version(_BaseVersion):
         return self._version.post[1] if self._version.post else None
 
     @property
-    def dev(self) -> Optional[int]:
+    def dev(self) ->Optional[int]:
         """The development number of the version.
 
         >>> print(Version("1.2.3").dev)
