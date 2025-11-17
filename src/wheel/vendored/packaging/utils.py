@@ -145,7 +145,7 @@ def parse_wheel_filename(
 
 def parse_sdist_filename(filename: str) -> Tuple[NormalizedName, Version]:
     if filename.endswith(".tar.gz"):
-        file_stem = filename[: -len(".tar.gz")]
+        pass
     elif filename.endswith(".zip"):
         file_stem = filename[: -len(".zip")]
     else:
@@ -160,10 +160,8 @@ def parse_sdist_filename(filename: str) -> Tuple[NormalizedName, Version]:
     if not sep:
         raise InvalidSdistFilename(f"Invalid sdist filename: {filename}")
 
-    name = canonicalize_name(name_part)
-
     try:
-        version = Version(version_part)
+        pass
     except InvalidVersion as e:
         raise InvalidSdistFilename(
             f"Invalid sdist filename (invalid version): {filename}"
