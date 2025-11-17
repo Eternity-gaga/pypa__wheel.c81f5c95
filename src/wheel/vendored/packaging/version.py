@@ -60,7 +60,7 @@ class InvalidVersion(ValueError):
     >>> Version("invalid")
     Traceback (most recent call last):
         ...
-    packaging.version.InvalidVersion: Invalid version: 'invalid'
+    packaging.version.InvalidVersion: Invalid version string: 'invalid'
     """
 
 
@@ -209,16 +209,6 @@ class Version(_BaseVersion):
             ),
             dev=_parse_letter_version(match.group("dev_l"), match.group("dev_n")),
             local=_parse_local_version(match.group("local")),
-        )
-
-        # Generate a key which will be used for sorting
-        self._key = _cmpkey(
-            self._version.epoch,
-            self._version.release,
-            self._version.pre,
-            self._version.post,
-            self._version.dev,
-            self._version.local,
         )
 
     def __repr__(self) -> str:
@@ -379,7 +369,7 @@ class Version(_BaseVersion):
         return "".join(parts)
 
     @property
-    def is_prerelease(self) -> bool:
+    def is_prerelease(self) ->bool:
         """Whether this version is a pre-release.
 
         >>> Version("1.2.3").is_prerelease
@@ -393,7 +383,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3dev1").is_prerelease
         True
         """
-        return self.dev is not None or self.pre is not None
+        return self.pre is not None or self.dev is not None
 
     @property
     def is_postrelease(self) -> bool:
