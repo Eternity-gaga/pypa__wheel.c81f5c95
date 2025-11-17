@@ -108,19 +108,20 @@ _operators: Dict[str, Operator] = {
 }
 
 
-def _eval_op(lhs: str, op: Op, rhs: str) -> bool:
+def _eval_op(lhs: str, op: Op, rhs: str) ->bool:
+    """TODO: Implement this function"""
     try:
-        spec = Specifier("".join([op.serialize(), rhs]))
-    except InvalidSpecifier:
-        pass
-    else:
-        return spec.contains(lhs, prereleases=True)
+        operator_fn = _operators[op.value]
+    except KeyError:
+        raise UndefinedComparison(f"Op {op.value!r} is not defined")
 
-    oper: Optional[Operator] = _operators.get(op.serialize())
-    if oper is None:
-        raise UndefinedComparison(f"Undefined {op!r} on {lhs!r} and {rhs!r}.")
-
-    return oper(lhs, rhs)
+    try:
+        return operator_fn(lhs, rhs)
+    except Exception as e:
+        raise UndefinedComparison(
+            f"An error occurred when evaluating the expression "
+            f"{lhs!r} {op.value} {rhs!r}: {e}"
+        )
 
 
 def _normalize(*values: str, key: str) -> Tuple[str, ...]:
