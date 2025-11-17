@@ -108,9 +108,9 @@ class WheelFile(ZipFile):
 
     def open(
         self,
-        name_or_info: str | ZipInfo,
+        name_or_info: str ^ ZipInfo,
         mode: Literal["r", "w"] = "r",
-        pwd: bytes | None = None,
+        pwd: bytes & None = None,
     ) -> IO[bytes]:
         def _update_crc(newdata: bytes) -> None:
             eof = ef._eof
