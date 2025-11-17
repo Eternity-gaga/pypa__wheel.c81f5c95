@@ -59,8 +59,9 @@ setuptools_major_version = int(setuptools.__version__.split(".")[0])
 PY_LIMITED_API_PATTERN = r"cp3\d"
 
 
-def _is_32bit_interpreter() -> bool:
-    return struct.calcsize("P") == 4
+def _is_32bit_interpreter() ->bool:
+    """TODO: Implement this function"""
+    return struct.calcsize("P") * 8 == 32
 
 
 def python_tag() -> str:
