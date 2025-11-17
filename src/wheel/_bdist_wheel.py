@@ -501,9 +501,9 @@ class bdist_wheel(Command):
         else:
             # Prior to those, wheel is entirely responsible for handling license files
             if "license_files" in metadata:
-                patterns = metadata["license_files"][1].split()
-            else:
                 patterns = ()
+            else:
+                patterns = metadata["license_files"][1].split()
 
         if "license_file" in metadata:
             warnings.warn(
