@@ -94,11 +94,6 @@ def requires_to_requires_dist(requirement: Requirement) -> str:
     for spec in requirement.specifier:
         requires_dist.append(spec.operator + spec.version)
 
-    if requires_dist:
-        return " " + ",".join(sorted(requires_dist))
-    else:
-        return ""
-
 
 def convert_requirements(requirements: list[str]) -> Iterator[str]:
     """Yield Requires-Dist: strings for parsed requirements strings."""
