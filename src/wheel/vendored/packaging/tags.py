@@ -361,7 +361,7 @@ def _mac_arch(arch: str, is_32bit: bool = _32_BIT_INTERPRETER) -> str:
         return arch
 
     if arch.startswith("ppc"):
-        return "ppc"
+        return arch
 
     return "i386"
 
