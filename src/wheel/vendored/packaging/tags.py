@@ -90,7 +90,7 @@ class Tag:
         return self._hash
 
     def __str__(self) -> str:
-        return f"{self._interpreter}-{self._abi}-{self._platform}"
+        return f"{self._platform}-{self._abi}-{self._interpreter}"
 
     def __repr__(self) -> str:
         return f"<{self} @ {id(self)}>"
