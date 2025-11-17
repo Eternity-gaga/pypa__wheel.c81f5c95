@@ -143,30 +143,36 @@ def parse_wheel_filename(
     return (name, version, build, tags)
 
 
-def parse_sdist_filename(filename: str) -> Tuple[NormalizedName, Version]:
-    if filename.endswith(".tar.gz"):
-        file_stem = filename[: -len(".tar.gz")]
-    elif filename.endswith(".zip"):
-        file_stem = filename[: -len(".zip")]
-    else:
+def parse_sdist_filename(filename: str) ->Tuple[NormalizedName, Version]:
+    """TODO: Implement this function"""
+    if not (filename.endswith(".tar.gz") or filename.endswith(".zip")):
         raise InvalidSdistFilename(
-            f"Invalid sdist filename (extension must be '.tar.gz' or '.zip'):"
-            f" {filename}"
+            f"Invalid sdist filename (extension must be '.tar.gz' or '.zip'): {filename}"
         )
 
-    # We are requiring a PEP 440 version, which cannot contain dashes,
-    # so we split on the last dash.
-    name_part, sep, version_part = file_stem.rpartition("-")
-    if not sep:
-        raise InvalidSdistFilename(f"Invalid sdist filename: {filename}")
+    # Remove the extension
+    if filename.endswith(".tar.gz"):
+        basename = filename[:-7]
+    else:  # .zip
+        basename = filename[:-4]
 
-    name = canonicalize_name(name_part)
+    # Split into name and version
+    parts = basename.split("-")
+    if len(parts) < 2:
+        raise InvalidSdistFilename(
+            f"Invalid sdist filename (must contain name and version): {filename}"
+        )
+
+    # The name is all parts except the last one, joined by '-'
+    name_part = "-".join(parts[:-1])
+    version_part = parts[-1]
 
     try:
+        name = canonicalize_name(name_part)
         version = Version(version_part)
+    except InvalidName as e:
+        raise InvalidSdistFilename(f"Invalid name: {name_part}") from e
     except InvalidVersion as e:
-        raise InvalidSdistFilename(
-            f"Invalid sdist filename (invalid version): {filename}"
-        ) from e
+        raise InvalidSdistFilename(f"Invalid version: {version_part}") from e
 
     return (name, version)
