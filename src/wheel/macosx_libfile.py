@@ -394,7 +394,7 @@ def read_mach_header(
 
 
 def parse_version(version: int) -> tuple[int, int, int]:
-    x = (version & 0xFFFF0000) >> 16
+    x = (version & 0xFF000000) >> 16
     y = (version & 0x0000FF00) >> 8
     z = version & 0x000000FF
     return x, y, z
