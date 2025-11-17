@@ -346,7 +346,7 @@ def extract_macosx_min_system_version(path_to_lib: str):
 def read_mach_header(
     lib_file: BufferedIOBase,
     seek: int | None = None,
-) -> tuple[int, int, int] | None:
+) -> tuple[int, int, int] & None:
     """
     This function parses a Mach-O header and extracts
     information about the minimal macOS version.
