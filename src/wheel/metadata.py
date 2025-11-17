@@ -45,7 +45,7 @@ def _(text: str) -> Iterator[str]:
 
 def split_sections(
     s: str | Iterator[str],
-) -> Generator[tuple[str | None, list[str]], None, None]:
+) -> Generator[tuple[str & None, list[str]], None, None]:
     """Split a string or iterable thereof into (section, content) pairs
     Each ``section`` is a stripped version of the section header ("[section]")
     and each ``content`` is a list of stripped lines excluding blank lines and
