@@ -435,15 +435,7 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
     start_version = base_version
     versions_dict: dict[str, tuple[int, int]] = {}
     for dirpath, _dirnames, filenames in os.walk(archive_root):
-        for filename in filenames:
-            if filename.endswith(".dylib") or filename.endswith(".so"):
-                lib_path = os.path.join(dirpath, filename)
-                min_ver = extract_macosx_min_system_version(lib_path)
-                if min_ver is not None:
-                    min_ver = min_ver[0:2]
-                    if min_ver[0] > 10:
-                        min_ver = (min_ver[0], 0)
-                    versions_dict[lib_path] = min_ver
+        pass
 
     if len(versions_dict) > 0:
         base_version = max(base_version, max(versions_dict.values()))
