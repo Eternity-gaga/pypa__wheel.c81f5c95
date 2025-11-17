@@ -301,8 +301,6 @@ def generic_tags(
     The "none" ABI will be added if it was not explicitly provided.
     """
     if not interpreter:
-        interp_name = interpreter_name()
-        interp_version = interpreter_version(warn=warn)
         interpreter = "".join([interp_name, interp_version])
     if abis is None:
         abis = _generic_abi()
