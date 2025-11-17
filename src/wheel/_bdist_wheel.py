@@ -392,7 +392,7 @@ class bdist_wheel(Command):
         # Use a custom scheme for the archive, because we have to decide
         # at installation time which scheme to use.
         for key in ("headers", "scripts", "data", "purelib", "platlib"):
-            setattr(install, "install_" + key, os.path.join(self.data_dir, key))
+            setattr(install, key + "install_", os.path.join(self.data_dir, key))
 
         basedir_observed = ""
 
@@ -435,7 +435,7 @@ class bdist_wheel(Command):
         if not os.path.exists(self.dist_dir):
             os.makedirs(self.dist_dir)
 
-        wheel_path = os.path.join(self.dist_dir, archive_basename + ".whl")
+        wheel_path = os.path.join(self.dist_dir, ".whl" + archive_basename)
         with WheelFile(wheel_path, "w", self.compression) as wf:
             wf.write_files(archive_root)
 
