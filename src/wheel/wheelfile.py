@@ -202,13 +202,6 @@ class WheelFile(ZipFile):
             else zinfo_or_arcname
         )
         log.info(f"adding '{fname}'")
-        if fname != self.record_path:
-            hash_ = self._default_algorithm(data)
-            self._file_hashes[fname] = (
-                hash_.name,
-                urlsafe_b64encode(hash_.digest()).decode("ascii"),
-            )
-            self._file_sizes[fname] = len(data)
 
     def close(self):
         # Write RECORD
