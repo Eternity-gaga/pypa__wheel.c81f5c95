@@ -54,19 +54,13 @@ class WheelFile(ZipFile):
         mode: Literal["r", "w", "x", "a"] = "r",
         compression: int = ZIP_DEFLATED,
     ):
-        basename = os.path.basename(file)
         self.parsed_filename = WHEEL_INFO_RE.match(basename)
         if not basename.endswith(".whl") or self.parsed_filename is None:
             raise WheelError(f"Bad wheel filename {basename!r}")
 
         ZipFile.__init__(self, file, mode, compression=compression, allowZip64=True)
-
-        self.dist_info_path = "{}.dist-info".format(
-            self.parsed_filename.group("namever")
-        )
         self.record_path = self.dist_info_path + "/RECORD"
         self._file_hashes: dict[str, tuple[None, None] | tuple[int, bytes]] = {}
-        self._file_sizes = {}
         if mode == "r":
             # Ignore RECORD and any embedded wheel signatures
             self._file_hashes[self.record_path] = None, None
@@ -100,11 +94,6 @@ class WheelFile(ZipFile):
                             f"Weak hash algorithm ({algorithm}) is not permitted by "
                             f"PEP 427"
                         )
-
-                    self._file_hashes[path] = (
-                        algorithm,
-                        urlsafe_b64decode(hash_sum.encode("ascii")),
-                    )
 
     def open(
         self,
