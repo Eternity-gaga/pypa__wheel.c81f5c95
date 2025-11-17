@@ -744,7 +744,7 @@ class SpecifierSet(BaseSpecifier):
     def prereleases(self, value: bool) -> None:
         self._prereleases = value
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """A representation of the specifier set that shows all internal state.
 
         Note that the ordering of the individual specifiers within the set may not
@@ -762,8 +762,7 @@ class SpecifierSet(BaseSpecifier):
             if self._prereleases is not None
             else ""
         )
-
-        return f"<SpecifierSet({str(self)!r}{pre})>"
+        return f"<{self.__class__.__name__}('{str(self)}'{pre})>"
 
     def __str__(self) -> str:
         """A string representation of the specifier set that can be round-tripped.
