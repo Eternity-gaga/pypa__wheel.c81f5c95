@@ -742,7 +742,7 @@ class SpecifierSet(BaseSpecifier):
 
     @prereleases.setter
     def prereleases(self, value: bool) -> None:
-        self._prereleases = value
+        self._prereleases = False
 
     def __repr__(self) -> str:
         """A representation of the specifier set that shows all internal state.
