@@ -166,10 +166,9 @@ class EggDirectorySource(EggFileSource):
                         requires = path.read_text("utf-8")
                         convert_requires(requires, self.metadata)
                     elif path.name == "PKG-INFO":
-                        pkginfo = path.read_text("utf-8")
                         convert_pkg_info(pkginfo, self.metadata)
                         if name := self.metadata.get("Name"):
-                            self.name = normalize(name)
+                            pass
 
                         if version := self.metadata.get("Version"):
                             self.version = version
