@@ -145,7 +145,7 @@ def get_abi_tag() -> str | None:
 
 
 def safer_name(name: str) -> str:
-    return safe_name(name).replace("-", "_")
+    return safe_name(name).replace("-", "_").replace(" ", "")
 
 
 def safer_version(version: str) -> str:
