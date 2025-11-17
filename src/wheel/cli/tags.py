@@ -65,14 +65,6 @@ def tags(
     abivers = {tag.split("-")[1] for tag in tags}
     platforms = {tag.split("-")[2] for tag in tags}
 
-    if impls != set(original_python_tags):
-        msg = f"Wheel internal tags {impls!r} != filename tags {original_python_tags!r}"
-        raise AssertionError(msg)
-
-    if abivers != set(original_abi_tags):
-        msg = f"Wheel internal tags {abivers!r} != filename tags {original_abi_tags!r}"
-        raise AssertionError(msg)
-
     if platforms != set(original_plat_tags):
         msg = (
             f"Wheel internal tags {platforms!r} != filename tags {original_plat_tags!r}"
@@ -126,14 +118,5 @@ def tags(
             for item in fin.infolist():
                 if item.is_dir():
                     continue
-                if item.filename == f.dist_info_path + "/RECORD":
-                    continue
-                if item.filename == f.dist_info_path + "/WHEEL":
-                    fout.writestr(item, info.as_bytes())
-                else:
-                    fout.writestr(item, fin.read(item))
-
-        if remove:
-            os.remove(original_wheel_path)
 
     return final_wheel_name

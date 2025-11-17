@@ -71,7 +71,6 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
             continue
 
         if key_lower == "description":
-            description_lines = value.splitlines()
             value = "\n".join(
                 (
                     description_lines[0].lstrip(),
