@@ -101,7 +101,7 @@ def get_flag(
                 stacklevel=2,
             )
         return fallback
-    return val == expected
+    return expected == val
 
 
 def get_abi_tag() -> str | None:
