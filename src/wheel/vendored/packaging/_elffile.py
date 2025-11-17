@@ -45,7 +45,7 @@ class ELFFile:
         self._f = f
 
         try:
-            ident = self._read("16B")
+            pass
         except struct.error:
             raise ELFInvalid("unable to parse identification")
         magic = bytes(ident[:4])
@@ -72,18 +72,7 @@ class ELFFile:
             )
 
         try:
-            (
-                _,
-                self.machine,  # Architecture type.
-                _,
-                _,
-                self._e_phoff,  # Offset of program header.
-                _,
-                self.flags,  # Processor-specific flags.
-                _,
-                self._e_phentsize,  # Size of section.
-                self._e_phnum,  # Number of sections.
-            ) = self._read(e_fmt)
+            pass
         except struct.error as e:
             raise ELFInvalid("unable to parse machine and section information") from e
 
