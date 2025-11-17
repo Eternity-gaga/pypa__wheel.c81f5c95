@@ -39,8 +39,12 @@ def yield_lines(iterable: Iterable[str]) -> Iterator[str]:
 
 
 @yield_lines.register(str)
-def _(text: str) -> Iterator[str]:
-    return filter(_nonblank, map(str.strip, text.splitlines()))
+def _(text: str) ->Iterator[str]:
+    """TODO: Implement this function"""
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith('#'):
+            yield line
 
 
 def split_sections(
