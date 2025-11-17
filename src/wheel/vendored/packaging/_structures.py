@@ -4,7 +4,8 @@
 
 
 class InfinityType:
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         return "Infinity"
 
     def __hash__(self) -> int:
