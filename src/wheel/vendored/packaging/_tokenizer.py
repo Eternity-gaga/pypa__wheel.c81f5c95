@@ -158,10 +158,6 @@ class Tokenizer:
         span_end: Optional[int] = None,
     ) -> NoReturn:
         """Raise ParserSyntaxError at the given position."""
-        span = (
-            self.position if span_start is None else span_start,
-            self.position if span_end is None else span_end,
-        )
         raise ParserSyntaxError(
             message,
             source=self.source,
