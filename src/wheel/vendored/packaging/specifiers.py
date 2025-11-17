@@ -843,7 +843,7 @@ class SpecifierSet(BaseSpecifier):
         """Returns the number of specifiers in this specifier set."""
         return len(self._specs)
 
-    def __iter__(self) -> Iterator[Specifier]:
+    def __iter__(self) ->Iterator[Specifier]:
         """
         Returns an iterator over all the underlying :class:`Specifier` instances
         in this specifier set.
