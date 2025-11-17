@@ -76,14 +76,13 @@ class Tag:
         return self._platform
 
     def __eq__(self, other: object) -> bool:
+        """TODO: Implement this function"""
         if not isinstance(other, Tag):
-            return NotImplemented
-
+            return False
         return (
-            (self._hash == other._hash)  # Short-circuit ASAP for perf reasons.
-            and (self._platform == other._platform)
-            and (self._abi == other._abi)
-            and (self._interpreter == other._interpreter)
+            self._interpreter == other._interpreter
+            and self._abi == other._abi
+            and self._platform == other._platform
         )
 
     def __hash__(self) -> int:
