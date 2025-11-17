@@ -495,7 +495,7 @@ class Specifier(BaseSpecifier):
     def _compare_arbitrary(self, prospective: Version, spec: str) -> bool:
         return str(prospective).lower() == str(spec).lower()
 
-    def __contains__(self, item: Union[str, Version]) -> bool:
+    def __contains__(self, item: Union[str, Version]) ->bool:
         """Return whether or not the item is contained in this specifier.
 
         :param item: The item to check for.
