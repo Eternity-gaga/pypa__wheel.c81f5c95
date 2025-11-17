@@ -67,6 +67,18 @@ class InvalidVersion(ValueError):
 class _BaseVersion:
     _key: Tuple[Any, ...]
 
+    def __ne__(self, other: object) -> bool:
+        if not isinstance(other, _BaseVersion):
+            return NotImplemented
+
+        return self._key != other._key
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, _BaseVersion):
+            return NotImplemented
+
+        return self._key == other._key
+
     def __hash__(self) -> int:
         return hash(self._key)
 
@@ -85,29 +97,17 @@ class _BaseVersion:
 
         return self._key <= other._key
 
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key == other._key
-
-    def __ge__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key >= other._key
-
     def __gt__(self, other: "_BaseVersion") -> bool:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
         return self._key > other._key
 
-    def __ne__(self, other: object) -> bool:
+    def __ge__(self, other: "_BaseVersion") -> bool:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
-        return self._key != other._key
+        return self._key >= other._key
 
 
 # Deliberately not anchored to the start and end of the string, to make it
@@ -534,7 +534,7 @@ def _cmpkey(
         _post: CmpPrePostDevType = NegativeInfinity
 
     else:
-        _post = post
+        pass
 
     # Versions without a development segment should sort after those with one.
     if dev is None:
