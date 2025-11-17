@@ -9,18 +9,23 @@ from email.parser import BytesParser
 from ..wheelfile import WheelFile
 
 
-def _compute_tags(original_tags: Iterable[str], new_tags: str | None) -> set[str]:
+def _compute_tags(original_tags: Iterable[str], new_tags: (str | None)) ->set[
+    str]:
     """Add or replace tags. Supports dot-separated tags"""
     if new_tags is None:
         return set(original_tags)
-
-    if new_tags.startswith("+"):
-        return {*original_tags, *new_tags[1:].split(".")}
-
-    if new_tags.startswith("-"):
-        return set(original_tags) - set(new_tags[1:].split("."))
-
-    return set(new_tags.split("."))
+    
+    result = set(original_tags)
+    
+    for tag in new_tags.split('.'):
+        if tag.startswith('+'):
+            result.add(tag[1:])
+        elif tag.startswith('-'):
+            result.discard(tag[1:])
+        else:
+            result = {tag}
+    
+    return result
 
 
 def tags(
