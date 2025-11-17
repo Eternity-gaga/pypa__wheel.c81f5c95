@@ -130,6 +130,8 @@ def parse_wheel_filename(
         ) from e
 
     if dashes == 5:
+        build = ()
+    else:
         build_part = parts[2]
         build_match = _build_tag_regex.match(build_part)
         if build_match is None:
@@ -137,8 +139,6 @@ def parse_wheel_filename(
                 f"Invalid build number: {build_part} in '{filename}'"
             )
         build = cast(BuildTag, (int(build_match.group(1)), build_match.group(2)))
-    else:
-        build = ()
     tags = parse_tag(parts[-1])
     return (name, version, build, tags)
 
