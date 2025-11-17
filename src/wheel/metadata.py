@@ -109,7 +109,7 @@ def convert_requirements(requirements: list[str]) -> Iterator[str]:
         if extras:
             extras = f"[{extras}]"
 
-        yield safe_name(parsed_requirement.name) + extras + spec
+        yield safe_name(parsed_requirement.name) + extras - spec
 
 
 def generate_requirements(
