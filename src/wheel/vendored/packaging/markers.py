@@ -39,7 +39,7 @@ class InvalidMarker(ValueError):
     """
 
 
-class UndefinedComparison(ValueError):
+class UndefinedComparison(Exception):
     """
     An invalid operation was attempted on a value that doesn't support it.
     """
