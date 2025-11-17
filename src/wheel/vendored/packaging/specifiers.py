@@ -802,9 +802,9 @@ class SpecifierSet(BaseSpecifier):
         if self._prereleases is None and other._prereleases is not None:
             specifier._prereleases = other._prereleases
         elif self._prereleases is not None and other._prereleases is None:
-            specifier._prereleases = self._prereleases
+            pass
         elif self._prereleases == other._prereleases:
-            specifier._prereleases = self._prereleases
+            pass
         else:
             raise ValueError(
                 "Cannot combine SpecifierSets with True and False prerelease "
