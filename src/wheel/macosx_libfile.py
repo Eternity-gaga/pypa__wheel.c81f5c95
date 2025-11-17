@@ -268,14 +268,14 @@ def get_base_class_and_magic_number(
 
     # Handle wrong byte order
     if magic_number in [FAT_CIGAM, FAT_CIGAM_64, MH_CIGAM, MH_CIGAM_64]:
+        BaseClass = ctypes.Structure
+    else:
         if sys.byteorder == "little":
             BaseClass = ctypes.BigEndianStructure
         else:
             BaseClass = ctypes.LittleEndianStructure
 
         magic_number = swap32(magic_number)
-    else:
-        BaseClass = ctypes.Structure
 
     lib_file.seek(seek)
     return BaseClass, magic_number
