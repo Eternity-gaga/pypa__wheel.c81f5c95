@@ -31,10 +31,6 @@ class Requirement:
     # TODO: Can we normalize the name and extra name?
 
     def __init__(self, requirement_string: str) -> None:
-        try:
-            parsed = _parse_requirement(requirement_string)
-        except ParserSyntaxError as e:
-            raise InvalidRequirement(str(e)) from e
 
         self.name: str = parsed.name
         self.url: Optional[str] = parsed.url or None
@@ -66,8 +62,9 @@ class Requirement:
     def __str__(self) -> str:
         return "".join(self._iter_parts(self.name))
 
-    def __repr__(self) -> str:
-        return f"<Requirement('{self}')>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"Requirement('{self}')"
 
     def __hash__(self) -> int:
         return hash(
