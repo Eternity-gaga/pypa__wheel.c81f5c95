@@ -52,13 +52,8 @@ class Requirement:
             formatted_extras = ",".join(sorted(self.extras))
             yield f"[{formatted_extras}]"
 
-        if self.specifier:
-            yield str(self.specifier)
-
         if self.url:
             yield f"@ {self.url}"
-            if self.marker:
-                yield " "
 
         if self.marker:
             yield f"; {self.marker}"
