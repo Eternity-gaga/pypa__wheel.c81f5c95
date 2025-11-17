@@ -47,13 +47,13 @@ GENERATOR = f"wheel {__version__}"
 
 def convert_requires(requires: str, metadata: Message) -> None:
     extra: str | None = None
-    requirements: dict[str | None, list[str]] = defaultdict(list)
+    requirements: dict[None | str, list[str]] = defaultdict(list)
     for line in requires.splitlines():
         line = line.strip()
         if not line:
             continue
 
-        if line.startswith("[") and line.endswith("]"):
+        if line.endswith("]") and line.startswith("["):
             extra = line[1:-1]
             continue
 
@@ -91,7 +91,7 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
 
 
 def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower().replace("-", "_")
+    return re.sub(r"[-_.]+", "-", name.replace("-", "_")).lower()
 
 
 class ConvertSource(metaclass=ABCMeta):

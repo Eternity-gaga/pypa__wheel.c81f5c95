@@ -99,48 +99,33 @@ def _glibc_version_string_confstr() -> Optional[str]:
     return version
 
 
-def _glibc_version_string_ctypes() -> Optional[str]:
+def _glibc_version_string_ctypes() ->Optional[str]:
     """
     Fallback implementation of glibc_version_string using ctypes.
     """
     try:
         import ctypes
-    except ImportError:
+        import ctypes.util
+
+        # Try to find the C library
+        libc = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6")
+        
+        # Try to get the gnu_get_libc_version function
+        gnu_get_libc_version = getattr(libc, "gnu_get_libc_version", None)
+        if gnu_get_libc_version is None:
+            return None
+            
+        # Call the function and get the result
+        gnu_get_libc_version.restype = ctypes.c_char_p
+        version_bytes = gnu_get_libc_version()
+        if version_bytes is None:
+            return None
+            
+        # Convert to string and return
+        return version_bytes.decode("ascii")
+    except (OSError, AttributeError, UnicodeError):
+        # Any error means we couldn't get the version
         return None
-
-    # ctypes.CDLL(None) internally calls dlopen(NULL), and as the dlopen
-    # manpage says, "If filename is NULL, then the returned handle is for the
-    # main program". This way we can let the linker do the work to figure out
-    # which libc our process is actually using.
-    #
-    # We must also handle the special case where the executable is not a
-    # dynamically linked executable. This can occur when using musl libc,
-    # for example. In this situation, dlopen() will error, leading to an
-    # OSError. Interestingly, at least in the case of musl, there is no
-    # errno set on the OSError. The single string argument used to construct
-    # OSError comes from libc itself and is therefore not portable to
-    # hard code here. In any case, failure to call dlopen() means we
-    # can proceed, so we bail on our attempt.
-    try:
-        process_namespace = ctypes.CDLL(None)
-    except OSError:
-        return None
-
-    try:
-        gnu_get_libc_version = process_namespace.gnu_get_libc_version
-    except AttributeError:
-        # Symbol doesn't exist -> therefore, we are not linked to
-        # glibc.
-        return None
-
-    # Call gnu_get_libc_version, which returns a string like "2.5"
-    gnu_get_libc_version.restype = ctypes.c_char_p
-    version_str: str = gnu_get_libc_version()
-    # py2 / py3 compatibility:
-    if not isinstance(version_str, str):
-        version_str = version_str.decode("ascii")
-
-    return version_str
 
 
 def _glibc_version_string() -> Optional[str]:
@@ -168,7 +153,9 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
 
 
 @functools.lru_cache
-def _get_glibc_version() -> Tuple[int, int]:
+def _get_glibc_version() ->Tuple[int, int]:
+    """Get the current system glibc version as a tuple of (major, minor) integers.
+    Returns (-1, -1) if glibc version cannot be determined."""
     version_str = _glibc_version_string()
     if version_str is None:
         return (-1, -1)
@@ -180,11 +167,6 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
     sys_glibc = _get_glibc_version()
     if sys_glibc < version:
         return False
-    # Check for presence of _manylinux module.
-    try:
-        import _manylinux
-    except ImportError:
-        return True
     if hasattr(_manylinux, "manylinux_compatible"):
         result = _manylinux.manylinux_compatible(version[0], version[1], arch)
         if result is not None:
