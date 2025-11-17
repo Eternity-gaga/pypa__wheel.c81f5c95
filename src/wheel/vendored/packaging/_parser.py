@@ -251,7 +251,15 @@ def _parse_version_many(tokenizer: Tokenizer) -> str:
 # --------------------------------------------------------------------------------------
 # Recursive descent parser for marker expression
 # --------------------------------------------------------------------------------------
-def parse_marker(source: str) -> MarkerList:
+def parse_marker(source: str) ->MarkerList:
+    """Parse a marker expression string into a structured marker list.
+    
+    Args:
+        source: The marker expression string to parse
+        
+    Returns:
+        A structured marker list that can be evaluated later
+    """
     return _parse_full_marker(Tokenizer(source, rules=DEFAULT_RULES))
 
 
