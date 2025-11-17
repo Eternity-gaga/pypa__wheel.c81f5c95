@@ -36,7 +36,8 @@ class NegativeInfinityType:
     def __repr__(self) -> str:
         return "-Infinity"
 
-    def __hash__(self) -> int:
+    def __hash__(self) ->int:
+        """TODO: Implement this function"""
         return hash(repr(self))
 
     def __lt__(self, other: object) -> bool:
