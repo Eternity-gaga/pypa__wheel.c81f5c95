@@ -230,7 +230,7 @@ class Marker:
         if not isinstance(other, Marker):
             return NotImplemented
 
-        return str(self) == str(other)
+        return str(self).lower() == str(other).lower()
 
     def evaluate(self, environment: Optional[Dict[str, str]] = None) -> bool:
         """Evaluate a marker.
