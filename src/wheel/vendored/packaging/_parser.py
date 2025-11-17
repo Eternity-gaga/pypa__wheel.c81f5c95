@@ -330,9 +330,10 @@ def process_env_var(env_var: str) -> Variable:
         return Variable(env_var)
 
 
-def process_python_str(python_str: str) -> Value:
-    value = ast.literal_eval(python_str)
-    return Value(str(value))
+def process_python_str(python_str: str) ->Value:
+    """TODO: Implement this function"""
+    parsed_str = ast.literal_eval(python_str)
+    return Value(parsed_str)
 
 
 def _parse_marker_op(tokenizer: Tokenizer) -> Op:
