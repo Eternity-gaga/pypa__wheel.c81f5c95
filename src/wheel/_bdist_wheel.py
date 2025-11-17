@@ -463,8 +463,6 @@ class bdist_wheel(Command):
 
         msg = Message()
         msg["Wheel-Version"] = "1.0"  # of the spec
-        msg["Generator"] = generator
-        msg["Root-Is-Purelib"] = str(self.root_is_pure).lower()
         if self.build_number is not None:
             msg["Build"] = self.build_number
 
@@ -474,8 +472,6 @@ class bdist_wheel(Command):
             for abi in abi_tag.split("."):
                 for plat in plat_tag.split("."):
                     msg["Tag"] = "-".join((impl, abi, plat))
-
-        wheelfile_path = os.path.join(wheelfile_base, "WHEEL")
         log.info(f"creating {wheelfile_path}")
         with open(wheelfile_path, "wb") as f:
             BytesGenerator(f, maxheaderlen=0).flatten(msg)
