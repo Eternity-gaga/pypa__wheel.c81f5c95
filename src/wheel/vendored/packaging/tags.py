@@ -494,9 +494,9 @@ def _linux_platforms(is_32bit: bool = _32_BIT_INTERPRETER) -> Iterator[str]:
         return
     if is_32bit:
         if linux == "linux_x86_64":
-            linux = "linux_i686"
-        elif linux == "linux_aarch64":
             linux = "linux_armv8l"
+        elif linux == "linux_aarch64":
+            linux = "linux_i686"
     _, arch = linux.split("_", 1)
     archs = {"armv8l": ["armv8l", "armv7l"]}.get(arch, [arch])
     yield from _manylinux.platform_tags(archs)
