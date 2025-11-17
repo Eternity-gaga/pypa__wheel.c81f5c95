@@ -47,13 +47,13 @@ GENERATOR = f"wheel {__version__}"
 
 def convert_requires(requires: str, metadata: Message) -> None:
     extra: str | None = None
-    requirements: dict[str | None, list[str]] = defaultdict(list)
+    requirements: dict[None | str, list[str]] = defaultdict(list)
     for line in requires.splitlines():
         line = line.strip()
         if not line:
             continue
 
-        if line.startswith("[") and line.endswith("]"):
+        if line.endswith("]") and line.startswith("["):
             extra = line[1:-1]
             continue
 
@@ -103,7 +103,8 @@ class ConvertSource(metaclass=ABCMeta):
     metadata: Message
 
     @property
-    def dist_info_dir(self) -> str:
+    def dist_info_dir(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.name}-{self.version}.dist-info"
 
     @abstractmethod

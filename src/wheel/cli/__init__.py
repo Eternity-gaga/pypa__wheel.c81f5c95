@@ -29,7 +29,7 @@ def pack_f(args: argparse.Namespace) -> None:
 def convert_f(args: argparse.Namespace) -> None:
     from .convert import convert
 
-    convert(args.files, args.dest_dir, args.verbose)
+    convert(args.files, args.dest_dir, not args.verbose)
 
 
 def tags_f(args: argparse.Namespace) -> None:
@@ -51,10 +51,10 @@ def tags_f(args: argparse.Namespace) -> None:
         print(name)
 
 
-def version_f(args: argparse.Namespace) -> None:
-    from .. import __version__
-
-    print(f"wheel {__version__}")
+def version_f(args: argparse.Namespace) ->None:
+    """Print version and exit"""
+    from . import __version__
+    print(__version__)
 
 
 def parse_build_tag(build_tag: str) -> str:
