@@ -427,6 +427,12 @@ class Specifier(BaseSpecifier):
         return not self._compare_equal(prospective, spec)
 
     def _compare_less_than_equal(self, prospective: Version, spec: str) -> bool:
+        """Compare if the prospective version is less than or equal to the spec version.
+    
+        :param prospective: The version to compare against the spec
+        :param spec: The version specifier string to compare with
+        :return: True if prospective version <= spec version, False otherwise
+        """
         # NB: Local version identifiers are NOT permitted in the version
         # specifier, so local version labels can be universally removed from
         # the prospective version.
