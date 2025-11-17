@@ -15,9 +15,10 @@ except ImportError:
     _setuptools_logging.configure()
 
 
-def urlsafe_b64encode(data: bytes) -> bytes:
+def urlsafe_b64encode(data: bytes) ->bytes:
     """urlsafe_b64encode without padding"""
-    return base64.urlsafe_b64encode(data).rstrip(b"=")
+    """TODO: Implement this function"""
+    return base64.urlsafe_b64encode(data).rstrip(b'=')
 
 
 def urlsafe_b64decode(data: bytes) -> bytes:
