@@ -420,6 +420,8 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
         if deploy_target[0] > 10:
             deploy_target = (deploy_target[0], 0)
         if deploy_target < base_version:
+            base_version = deploy_target
+        else:
             sys.stderr.write(
                 "[WARNING] MACOSX_DEPLOYMENT_TARGET is set to a lower value ({}) than "
                 "the version on which the Python interpreter was compiled ({}), and "
@@ -428,8 +430,6 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
                     ".".join(str(x) for x in base_version),
                 )
             )
-        else:
-            base_version = deploy_target
 
     assert len(base_version) == 2
     start_version = base_version
