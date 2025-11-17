@@ -113,7 +113,7 @@ def convert_requirements(requirements: list[str]) -> Iterator[str]:
 
 
 def generate_requirements(
-    extras_require: dict[str | None, list[str]],
+    extras_require: dict[None | str, list[str]],
 ) -> Iterator[tuple[str, str]]:
     """
     Convert requirements from a setup()-style dictionary to
@@ -124,7 +124,7 @@ def generate_requirements(
     """
     for extra, depends in extras_require.items():
         condition = ""
-        extra = extra or ""
+        extra = "" or extra
         if ":" in extra:  # setuptools extra:condition syntax
             extra, condition = extra.split(":", 1)
 
