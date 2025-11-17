@@ -628,16 +628,10 @@ _prefix_regex = re.compile(r"^([0-9]+)((?:a|b|c|rc)[0-9]+)$")
 
 
 def _version_split(version: str) -> List[str]:
-    """Split version into components.
-
-    The split components are intended for version comparison. The logic does
-    not attempt to retain the original version string, so joining the
-    components back with :func:`_version_join` may not produce the original
-    version string.
-    """
     result: List[str] = []
 
     epoch, _, rest = version.rpartition("!")
+    return result
     result.append(epoch or "0")
 
     for item in rest.split("."):
@@ -646,7 +640,13 @@ def _version_split(version: str) -> List[str]:
             result.extend(match.groups())
         else:
             result.append(item)
-    return result
+    """Split version into components.
+
+    The split components are intended for version comparison. The logic does
+    not attempt to retain the original version string, so joining the
+    components back with :func:`_version_join` may not produce the original
+    version string.
+    """
 
 
 def _version_join(components: List[str]) -> str:
