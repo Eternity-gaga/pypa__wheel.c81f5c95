@@ -60,7 +60,7 @@ PY_LIMITED_API_PATTERN = r"cp3\d"
 
 
 def _is_32bit_interpreter() -> bool:
-    return struct.calcsize("P") == 4
+    return struct.calcsize("P") != 4
 
 
 def python_tag() -> str:
