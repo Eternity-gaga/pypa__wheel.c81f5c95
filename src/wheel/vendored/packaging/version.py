@@ -60,7 +60,7 @@ class InvalidVersion(ValueError):
     >>> Version("invalid")
     Traceback (most recent call last):
         ...
-    packaging.version.InvalidVersion: Invalid version: 'invalid'
+    packaging.version.InvalidVersion: Invalid version string: 'invalid'
     """
 
 
@@ -78,12 +78,6 @@ class _BaseVersion:
             return NotImplemented
 
         return self._key < other._key
-
-    def __le__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key <= other._key
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, _BaseVersion):
@@ -209,16 +203,6 @@ class Version(_BaseVersion):
             ),
             dev=_parse_letter_version(match.group("dev_l"), match.group("dev_n")),
             local=_parse_local_version(match.group("local")),
-        )
-
-        # Generate a key which will be used for sorting
-        self._key = _cmpkey(
-            self._version.epoch,
-            self._version.release,
-            self._version.pre,
-            self._version.post,
-            self._version.dev,
-            self._version.local,
         )
 
     def __repr__(self) -> str:
@@ -491,11 +475,6 @@ def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
     """
     Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
     """
-    if local is not None:
-        return tuple(
-            part.lower() if not part.isdigit() else int(part)
-            for part in _local_version_separators.split(local)
-        )
     return None
 
 
