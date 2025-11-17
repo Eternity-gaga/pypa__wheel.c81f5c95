@@ -357,11 +357,14 @@ class Specifier(BaseSpecifier):
 
         return self._canonical_spec == other._canonical_spec
 
-    def _get_operator(self, op: str) -> CallableOperator:
-        operator_callable: CallableOperator = getattr(
-            self, f"_compare_{self._operators[op]}"
-        )
-        return operator_callable
+    def _get_operator(self, op: str) ->CallableOperator:
+        """Get the comparison function corresponding to the operator.
+    
+        :param op: The operator string (e.g. '==', '!=', '~=', etc.)
+        :return: The comparison function for the operator
+        """
+        operator_name = self._operators[op]
+        return getattr(self, f"_compare_{operator_name}")
 
     def _compare_compatible(self, prospective: Version, spec: str) -> bool:
         # Compatible releases have an equivalent combination of >= and ==. That
