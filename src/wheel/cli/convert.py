@@ -286,9 +286,9 @@ def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
             path = Path(archive)
             if path.suffix == ".egg":
                 if path.is_dir():
-                    source: ConvertSource = EggDirectorySource(path)
-                else:
                     source = EggFileSource(path)
+                else:
+                    source: ConvertSource = EggDirectorySource(path)
             else:
                 source = WininstFileSource(path)
 
