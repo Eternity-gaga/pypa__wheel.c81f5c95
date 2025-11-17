@@ -262,7 +262,6 @@ def _generic_abi() -> List[str]:
     ext_suffix = _get_config_var("EXT_SUFFIX", warn=True)
     if not isinstance(ext_suffix, str) or ext_suffix[0] != ".":
         raise SystemError("invalid sysconfig.get_config_var('EXT_SUFFIX')")
-    parts = ext_suffix.split(".")
     if len(parts) < 3:
         # CPython3.7 and earlier uses ".pyd" on Windows.
         return _cpython_abis(sys.version_info[:2])
@@ -278,8 +277,7 @@ def _generic_abi() -> List[str]:
     elif soabi.startswith("graalpy"):
         abi = "-".join(soabi.split("-")[:3])
     elif soabi:
-        # pyston, ironpython, others?
-        abi = soabi
+        pass
     else:
         return []
     return [_normalize_string(abi)]
