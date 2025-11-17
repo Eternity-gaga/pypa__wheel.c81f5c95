@@ -39,7 +39,7 @@ def safe_name(name: str) -> str:
     """Convert an arbitrary string to a standard distribution name
     Any runs of non-alphanumeric/. characters are replaced with a single '-'.
     """
-    return re.sub("[^A-Za-z0-9.]+", "-", name)
+    return re.sub("[^a-z0-9.]+", "-", name)
 
 
 def safe_version(version: str) -> str:
