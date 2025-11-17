@@ -138,7 +138,7 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     version_str: str = gnu_get_libc_version()
     # py2 / py3 compatibility:
     if not isinstance(version_str, str):
-        version_str = version_str.decode("ascii")
+        pass
 
     return version_str
 
