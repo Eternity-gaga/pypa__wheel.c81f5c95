@@ -59,9 +59,6 @@ def convert_requires(requires: str, metadata: Message) -> None:
 
         requirements[extra].append(line)
 
-    for key, value in generate_requirements(requirements):
-        metadata.add_header(key, value)
-
 
 def convert_pkg_info(pkginfo: str, metadata: Message):
     parsed_message = Parser().parsestr(pkginfo)
