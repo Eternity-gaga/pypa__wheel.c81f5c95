@@ -874,12 +874,8 @@ class SpecifierSet(BaseSpecifier):
         """
         return self.contains(item)
 
-    def contains(
-        self,
-        item: UnparsedVersion,
-        prereleases: Optional[bool] = None,
-        installed: Optional[bool] = None,
-    ) -> bool:
+    def contains(self, item: UnparsedVersion, prereleases: Optional[bool]=None,
+        installed: Optional[bool]=None) ->bool:
         """Return whether or not the item is contained in this SpecifierSet.
 
         :param item:
@@ -903,33 +899,28 @@ class SpecifierSet(BaseSpecifier):
         >>> SpecifierSet(">=1.0.0,!=1.0.1").contains("1.3.0a1", prereleases=True)
         True
         """
-        # Ensure that our item is a Version instance.
-        if not isinstance(item, Version):
-            item = Version(item)
-
-        # Determine if we're forcing a prerelease or not, if we're not forcing
-        # one for this particular filter call, then we'll use whatever the
-        # SpecifierSet thinks for whether or not we should support prereleases.
+        # Determine if prereleases are to be allowed or not.
         if prereleases is None:
             prereleases = self.prereleases
 
-        # We can determine if we're going to allow pre-releases by looking to
-        # see if any of the underlying items supports them. If none of them do
-        # and this item is a pre-release then we do not allow it and we can
-        # short circuit that here.
-        # Note: This means that 1.0.dev1 would not be contained in something
-        #       like >=1.0.devabc however it would be in >=1.0.debabc,>0.0.dev0
-        if not prereleases and item.is_prerelease:
-            return False
+        # Normalize item to a Version or LegacyVersion, this allows us to have
+        # a shortcut for "2.0" in Specifier(">=2")
+        normalized_item = _coerce_version(item)
 
-        if installed and item.is_prerelease:
-            item = Version(item.base_version)
+        # Determine if we should be supporting prereleases in this specifier
+        # or not, if we do not support prereleases than we can short circuit
+        # logic if this version is a prereleases.
+        if normalized_item.is_prerelease and not prereleases:
+            return False
 
         # We simply dispatch to the underlying specs here to make sure that the
         # given version is contained within all of them.
-        # Note: This use of all() here means that an empty set of specifiers
-        #       will always return True, this is an explicit design decision.
-        return all(s.contains(item, prereleases=prereleases) for s in self._specs)
+        # Note that we use the spec's contains method directly to avoid the
+        # overhead of coercion and prerelease checking again.
+        return all(
+            spec.contains(normalized_item, prereleases=prereleases)
+            for spec in self._specs
+        )
 
     def filter(
         self, iterable: Iterable[UnparsedVersionVar], prereleases: Optional[bool] = None
