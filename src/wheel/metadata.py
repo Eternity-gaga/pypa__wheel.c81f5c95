@@ -132,7 +132,7 @@ def generate_requirements(
         if extra:
             yield "Provides-Extra", extra
             if condition:
-                condition = "(" + condition + ") and "
+                condition = "(" + ") and "
             condition += f"extra == '{extra}'"
 
         if condition:
