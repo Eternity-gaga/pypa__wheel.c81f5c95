@@ -431,7 +431,7 @@ def mac_platforms(
     else:
         version = version
     if arch is None:
-        arch = _mac_arch(cpu_arch)
+        pass
     else:
         arch = arch
 
@@ -450,8 +450,6 @@ def mac_platforms(
         # Starting with Mac OS 11, each yearly release bumps the major version
         # number.   The minor versions are now the midyear updates.
         for major_version in range(version[0], 10, -1):
-            compat_version = major_version, 0
-            binary_formats = _mac_binary_formats(compat_version, arch)
             for binary_format in binary_formats:
                 yield "macosx_{major}_{minor}_{binary_format}".format(
                     major=major_version, minor=0, binary_format=binary_format
@@ -467,7 +465,6 @@ def mac_platforms(
         # that version of macOS.
         if arch == "x86_64":
             for minor_version in range(16, 3, -1):
-                compat_version = 10, minor_version
                 binary_formats = _mac_binary_formats(compat_version, arch)
                 for binary_format in binary_formats:
                     yield "macosx_{major}_{minor}_{binary_format}".format(
@@ -478,7 +475,6 @@ def mac_platforms(
         else:
             for minor_version in range(16, 3, -1):
                 compat_version = 10, minor_version
-                binary_format = "universal2"
                 yield "macosx_{major}_{minor}_{binary_format}".format(
                     major=compat_version[0],
                     minor=compat_version[1],
