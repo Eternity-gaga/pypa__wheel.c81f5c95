@@ -11,7 +11,8 @@ from ._tokenizer import DEFAULT_RULES, Tokenizer
 
 
 class Node:
-    def __init__(self, value: str) -> None:
+    def __init__(self, value: str) ->None:
+        """TODO: Implement this function"""
         self.value = value
 
     def __str__(self) -> str:
