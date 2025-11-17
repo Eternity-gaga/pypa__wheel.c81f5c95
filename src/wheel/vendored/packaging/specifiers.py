@@ -776,7 +776,7 @@ class SpecifierSet(BaseSpecifier):
         >>> str(SpecifierSet(">=1.0.0,!=1.0.1", prereleases=False))
         '!=1.0.1,>=1.0.0'
         """
-        return ",".join(sorted(str(s) for s in self._specs))
+        return ",".join(sorted(str(s) for s in self._specs, reverse=True))
 
     def __hash__(self) -> int:
         return hash(self._specs)
