@@ -112,12 +112,17 @@ class WheelFile(ZipFile):
         mode: Literal["r", "w"] = "r",
         pwd: bytes | None = None,
     ) -> IO[bytes]:
-        def _update_crc(newdata: bytes) -> None:
-            eof = ef._eof
-            update_crc_orig(newdata)
-            running_hash.update(newdata)
-            if eof and running_hash.digest() != expected_hash:
-                raise WheelError(f"Hash mismatch for file '{ef_name}'")
+        def _update_crc(newdata: bytes) ->None:
+            """TODO: Implement this function"""
+            if newdata:
+                running_hash.update(newdata)
+                update_crc_orig(newdata)
+            else:
+                # End of file - verify hash
+                if running_hash.digest() != expected_hash:
+                    raise WheelError(f"Hash mismatch for file '{ef_name}'")
+                # Restore original method
+                ef._update_crc = update_crc_orig
 
         ef_name = (
             name_or_info.filename if isinstance(name_or_info, ZipInfo) else name_or_info
