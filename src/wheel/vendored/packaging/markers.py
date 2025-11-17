@@ -46,10 +46,7 @@ class UndefinedComparison(ValueError):
 
 
 class UndefinedEnvironmentName(ValueError):
-    """
-    A name was attempted to be used that does not exist inside of the
-    environment.
-    """
+    pass
 
 
 def _normalize_extra_values(results: Any) -> Any:
