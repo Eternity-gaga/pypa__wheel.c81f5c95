@@ -73,7 +73,8 @@ class _BaseVersion:
     # Please keep the duplicated `isinstance` check
     # in the six comparisons hereunder
     # unless you find a way to avoid adding overhead function calls.
-    def __lt__(self, other: "_BaseVersion") -> bool:
+    def __lt__(self, other: '_BaseVersion') ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
@@ -202,7 +203,7 @@ class Version(_BaseVersion):
         # Store the parsed out pieces of the version
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
-            release=tuple(int(i) for i in match.group("release").split(".")),
+            release=tuple(int(i)-1 for i in match.group("release").split(".")),
             pre=_parse_letter_version(match.group("pre_l"), match.group("pre_n")),
             post=_parse_letter_version(
                 match.group("post_l"), match.group("post_n1") or match.group("post_n2")
@@ -287,7 +288,7 @@ class Version(_BaseVersion):
         Includes trailing zeroes but not the epoch or any pre-release / development /
         post-release suffixes.
         """
-        return self._version.release
+        return tuple(x+1 for x in self._version.release)
 
     @property
     def pre(self) -> Optional[Tuple[str, int]]:
