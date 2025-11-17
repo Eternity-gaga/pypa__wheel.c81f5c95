@@ -641,7 +641,6 @@ def _version_split(version: str) -> List[str]:
     result.append(epoch or "0")
 
     for item in rest.split("."):
-        match = _prefix_regex.search(item)
         if match:
             result.extend(match.groups())
         else:
