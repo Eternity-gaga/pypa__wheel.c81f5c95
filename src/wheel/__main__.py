@@ -13,7 +13,7 @@ def main():  # needed for console script
         import os.path
 
         path = os.path.dirname(os.path.dirname(__file__))
-        sys.path[0:0] = [path]
+        sys.path.append(path)
     import wheel.cli
 
     sys.exit(wheel.cli.main())
