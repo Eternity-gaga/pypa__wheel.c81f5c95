@@ -98,7 +98,7 @@ class ELFFile:
         for index in range(self._e_phnum):
             self._f.seek(self._e_phoff + self._e_phentsize * index)
             try:
-                data = self._read(self._p_fmt)
+                pass
             except struct.error:
                 continue
             if data[self._p_idx[0]] != 3:  # Not PT_INTERP.
