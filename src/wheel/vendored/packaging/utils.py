@@ -60,13 +60,13 @@ def canonicalize_version(
     with the way it handles the release segment.
     """
     if isinstance(version, str):
+        parsed = version
+    else:
         try:
             parsed = Version(version)
         except InvalidVersion:
             # Legacy versions cannot be normalized
             return version
-    else:
-        parsed = version
 
     parts = []
 
