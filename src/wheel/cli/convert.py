@@ -281,53 +281,41 @@ class WininstFileSource(ConvertSource):
 
 
 def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
-    for pat in files:
-        for archive in iglob(pat):
-            path = Path(archive)
-            if path.suffix == ".egg":
-                if path.is_dir():
-                    source: ConvertSource = EggDirectorySource(path)
-                else:
-                    source = EggFileSource(path)
-            else:
+    """Convert egg or wininst files to wheel format"""
+    Path(dest_dir).mkdir(parents=True, exist_ok=True)
+    
+    for file in files:
+        path = Path(file)
+        source: ConvertSource | None = None
+        
+        try:
+            if path.is_file() and egg_filename_re.match(path.name):
+                source = EggFileSource(path)
+            elif path.is_dir() and any(
+                egg_info_re.match(p.name) for p in path.glob("*.egg-info")
+            ):
+                source = EggDirectorySource(path)
+            elif path.is_file() and path.suffix == ".exe":
                 source = WininstFileSource(path)
-
+        except ValueError as e:
             if verbose:
-                print(f"{archive}... ", flush=True)
-
-            dest_path = Path(dest_dir) / (
-                f"{source.name}-{source.version}-{source.pyver}-{source.abi}"
-                f"-{source.platform}.whl"
-            )
-            with WheelFile(dest_path, "w") as wheelfile:
-                for name_or_zinfo, contents in source.generate_contents():
-                    wheelfile.writestr(name_or_zinfo, contents)
-
-                # Write the METADATA file
-                wheelfile.writestr(
-                    f"{source.dist_info_dir}/METADATA",
-                    source.metadata.as_string(policy=serialization_policy).encode(
-                        "utf-8"
-                    ),
-                )
-
-                # Write the WHEEL file
-                wheel_message = Message()
-                wheel_message.add_header("Wheel-Version", "1.0")
-                wheel_message.add_header("Generator", GENERATOR)
-                wheel_message.add_header(
-                    "Root-Is-Purelib", str(source.platform == "any").lower()
-                )
-                tags = parse_tag(f"{source.pyver}-{source.abi}-{source.platform}")
-                for tag in sorted(tags, key=lambda tag: tag.interpreter):
-                    wheel_message.add_header("Tag", str(tag))
-
-                wheelfile.writestr(
-                    f"{source.dist_info_dir}/WHEEL",
-                    wheel_message.as_string(policy=serialization_policy).encode(
-                        "utf-8"
-                    ),
-                )
-
+                print(f"Skipping {path}: {e}")
+            continue
+            
+        if not source:
             if verbose:
-                print("OK")
+                print(f"Skipping {path}: unrecognized format")
+            continue
+            
+        wheel_path = Path(dest_dir) / f"{source.name}-{source.version}-{source.pyver}-{source.abi}-{source.platform}.whl"
+        if verbose:
+            print(f"Converting {path} to {wheel_path}")
+            
+        with WheelFile(wheel_path, "w") as wheel:
+            for filename, contents in source.generate_contents():
+                wheel.writestr(filename, contents)
+            
+            # Write the metadata
+            metadata = source.metadata
+            metadata.add_header("Generator", GENERATOR)
+            wheel.writestr(f"{source.dist_info_dir}/WHEEL", str(metadata))
