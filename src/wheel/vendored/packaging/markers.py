@@ -224,7 +224,7 @@ class Marker:
         return f"<Marker('{self}')>"
 
     def __hash__(self) -> int:
-        return hash((self.__class__.__name__, str(self)))
+        return hash(str(self))
 
     def __eq__(self, other: Any) -> bool:
         if not isinstance(other, Marker):
