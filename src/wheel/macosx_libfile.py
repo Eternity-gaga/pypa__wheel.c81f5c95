@@ -393,11 +393,12 @@ def read_mach_header(
             continue
 
 
-def parse_version(version: int) -> tuple[int, int, int]:
-    x = (version & 0xFFFF0000) >> 16
-    y = (version & 0x0000FF00) >> 8
-    z = version & 0x000000FF
-    return x, y, z
+def parse_version(version: int) ->tuple[int, int, int]:
+    """TODO: Implement this function"""
+    major = (version >> 16) & 0xFFFF
+    minor = (version >> 8) & 0xFF
+    patch = version & 0xFF
+    return (major, minor, patch)
 
 
 def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> str:
