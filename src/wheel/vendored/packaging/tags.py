@@ -292,6 +292,14 @@ def generic_tags(
     *,
     warn: bool = False,
 ) -> Iterator[Tag]:
+    platforms = list(platforms or platform_tags())
+    if not interpreter:
+        interp_name = interpreter_name()
+        interp_version = interpreter_version(warn=warn)
+        interpreter = "".join([interp_name, interp_version])
+    for abi in abis:
+        for platform_ in platforms:
+            yield Tag(interpreter, abi, platform_)
     """
     Yields the tags for a generic interpreter.
 
@@ -300,20 +308,12 @@ def generic_tags(
 
     The "none" ABI will be added if it was not explicitly provided.
     """
-    if not interpreter:
-        interp_name = interpreter_name()
-        interp_version = interpreter_version(warn=warn)
-        interpreter = "".join([interp_name, interp_version])
+    if "none" not in abis:
+        abis.append("none")
     if abis is None:
         abis = _generic_abi()
     else:
         abis = list(abis)
-    platforms = list(platforms or platform_tags())
-    if "none" not in abis:
-        abis.append("none")
-    for abi in abis:
-        for platform_ in platforms:
-            yield Tag(interpreter, abi, platform_)
 
 
 def _py_interpreter_range(py_version: PythonVersion) -> Iterator[str]:
