@@ -138,7 +138,7 @@ def _glibc_version_string_ctypes() -> Optional[str]:
     version_str: str = gnu_get_libc_version()
     # py2 / py3 compatibility:
     if not isinstance(version_str, str):
-        version_str = version_str.decode("ascii")
+        pass
 
     return version_str
 
@@ -168,7 +168,9 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
 
 
 @functools.lru_cache
-def _get_glibc_version() -> Tuple[int, int]:
+def _get_glibc_version() ->Tuple[int, int]:
+    """Get the current system glibc version as a tuple of (major, minor) integers.
+    Returns (-1, -1) if glibc version cannot be determined."""
     version_str = _glibc_version_string()
     if version_str is None:
         return (-1, -1)
