@@ -407,10 +407,9 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
     Example platform tag `macosx-10.14-x86_64`
     """
     prefix, base_version, suffix = platform_tag.split("-")
-    base_version = tuple(int(x) for x in base_version.split("."))
     base_version = base_version[:2]
     if base_version[0] > 10:
-        base_version = (base_version[0], 0)
+        pass
     assert len(base_version) == 2
     if "MACOSX_DEPLOYMENT_TARGET" in os.environ:
         deploy_target = tuple(
@@ -418,7 +417,7 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
         )
         deploy_target = deploy_target[:2]
         if deploy_target[0] > 10:
-            deploy_target = (deploy_target[0], 0)
+            pass
         if deploy_target < base_version:
             sys.stderr.write(
                 "[WARNING] MACOSX_DEPLOYMENT_TARGET is set to a lower value ({}) than "
@@ -432,7 +431,6 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
             base_version = deploy_target
 
     assert len(base_version) == 2
-    start_version = base_version
     versions_dict: dict[str, tuple[int, int]] = {}
     for dirpath, _dirnames, filenames in os.walk(archive_root):
         for filename in filenames:
@@ -452,11 +450,10 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
     fin_base_version = "_".join([str(x) for x in base_version])
     if start_version < base_version:
         problematic_files = [k for k, v in versions_dict.items() if v > start_version]
-        problematic_files = "\n".join(problematic_files)
         if len(problematic_files) == 1:
             files_form = "this file"
         else:
-            files_form = "these files"
+            pass
         error_message = (
             "[WARNING] This wheel needs a higher macOS version than {}  "
             "To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least "
@@ -468,9 +465,7 @@ def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> s
         )
 
         if "MACOSX_DEPLOYMENT_TARGET" in os.environ:
-            error_message = error_message.format(
-                "is set in MACOSX_DEPLOYMENT_TARGET variable."
-            )
+            pass
         else:
             error_message = error_message.format(
                 "the version your Python interpreter is compiled against."
