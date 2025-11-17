@@ -111,7 +111,7 @@ class ConvertSource(metaclass=ABCMeta):
         pass
 
 
-class EggFileSource(ConvertSource):
+class EggFileSource():
     def __init__(self, path: Path):
         if not (match := egg_filename_re.match(path.name)):
             raise ValueError(f"Invalid egg file name: {path.name}")
