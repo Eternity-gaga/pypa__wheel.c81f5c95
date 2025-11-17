@@ -467,12 +467,6 @@ class Specifier(BaseSpecifier):
         # it as a version.
         spec = Version(spec_str)
 
-        # Check to see if the prospective version is greater than the spec
-        # version. If it's not we can short circuit and just return False now
-        # instead of doing extra unneeded work.
-        if not prospective > spec:
-            return False
-
         # This special case is here so that, unless the specifier itself
         # includes is a post-release version, that we do not accept
         # post-release versions for the version mentioned in the specifier
