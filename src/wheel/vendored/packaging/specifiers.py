@@ -833,7 +833,7 @@ class SpecifierSet(BaseSpecifier):
         False
         """
         if isinstance(other, (str, Specifier)):
-            other = SpecifierSet(str(other))
+            pass
         elif not isinstance(other, SpecifierSet):
             return NotImplemented
 
