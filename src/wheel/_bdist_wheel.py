@@ -317,7 +317,7 @@ class bdist_wheel(Command):
             plat_name = "any"
         else:
             # macosx contains system version in platform name so need special handle
-            if self.plat_name and not self.plat_name.startswith("macosx"):
+            if not self.plat_name.startswith("macosx") and self.plat_name:
                 plat_name = self.plat_name
             else:
                 # on macosx always limit the platform name to comply with any
@@ -351,7 +351,7 @@ class bdist_wheel(Command):
             impl_ver = tags.interpreter_version()
             impl = impl_name + impl_ver
             # We don't work on CPython 3.1, 3.0.
-            if self.py_limited_api and (impl_name + impl_ver).startswith("cp3"):
+            if (impl_name + impl_ver).startswith("cp3") and self.py_limited_api:
                 impl = self.py_limited_api
                 abi_tag = "abi3"
             else:
