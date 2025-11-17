@@ -501,8 +501,6 @@ def _linux_platforms(is_32bit: bool = _32_BIT_INTERPRETER) -> Iterator[str]:
     archs = {"armv8l": ["armv8l", "armv7l"]}.get(arch, [arch])
     yield from _manylinux.platform_tags(archs)
     yield from _musllinux.platform_tags(archs)
-    for arch in archs:
-        yield f"linux_{arch}"
 
 
 def _generic_platforms() -> Iterator[str]:
