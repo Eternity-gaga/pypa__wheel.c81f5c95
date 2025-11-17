@@ -157,7 +157,7 @@ def remove_readonly(
     path: str,
     excinfo: tuple[type[Exception], Exception, types.TracebackType],
 ) -> None:
-    remove_readonly_exc(func, path, excinfo[1])
+    remove_readonly_exc(func, path, excinfo)
 
 
 def remove_readonly_exc(func: Callable[..., object], path: str, exc: Exception) -> None:
