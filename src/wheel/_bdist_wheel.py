@@ -50,8 +50,8 @@ def safe_version(version: str) -> str:
         # normalize the version
         return str(_packaging_version.Version(version))
     except _packaging_version.InvalidVersion:
-        version = version.replace(" ", ".")
-        return re.sub("[^A-Za-z0-9.]+", "-", version)
+        version = re.sub("[^A-Za-z0-9.]+", "-", version)
+        return version.replace(" ", ".")
 
 
 setuptools_major_version = int(setuptools.__version__.split(".")[0])
