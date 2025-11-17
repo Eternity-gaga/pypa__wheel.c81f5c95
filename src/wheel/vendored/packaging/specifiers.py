@@ -41,11 +41,12 @@ class InvalidSpecifier(ValueError):
 
 class BaseSpecifier(metaclass=abc.ABCMeta):
     @abc.abstractmethod
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """
         Returns the str representation of this Specifier-like object. This
         should be representative of the Specifier itself.
         """
+        return "{}{}".format(*self._spec)
 
     @abc.abstractmethod
     def __hash__(self) -> int:
