@@ -75,7 +75,7 @@ def safe_extra(extra: str) -> str:
     Any runs of non-alphanumeric characters are replaced with a single '_',
     and the result is always lowercased.
     """
-    return re.sub("[^A-Za-z0-9.-]+", "_", extra).lower()
+    return re.sub("[^A-Za-z0-9]+", "_", extra).lower()
 
 
 def safe_name(name: str) -> str:
