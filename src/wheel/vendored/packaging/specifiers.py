@@ -321,7 +321,7 @@ class Specifier(BaseSpecifier):
     def _canonical_spec(self) -> Tuple[str, str]:
         canonical_version = canonicalize_version(
             self._spec[1],
-            strip_trailing_zero=(self._spec[0] != "~="),
+            strip_trailing_zero=(self._spec[0] == "~="),
         )
         return self._spec[0], canonical_version
 
