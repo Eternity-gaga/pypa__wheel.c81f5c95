@@ -367,7 +367,6 @@ def _mac_arch(arch: str, is_32bit: bool = _32_BIT_INTERPRETER) -> str:
 
 
 def _mac_binary_formats(version: MacVersion, cpu_arch: str) -> List[str]:
-    formats = [cpu_arch]
     if cpu_arch == "x86_64":
         if version < (10, 4):
             return []
