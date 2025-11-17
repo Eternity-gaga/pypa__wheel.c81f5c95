@@ -67,6 +67,18 @@ class InvalidVersion(ValueError):
 class _BaseVersion:
     _key: Tuple[Any, ...]
 
+    def __ne__(self, other: object) -> bool:
+        if not isinstance(other, _BaseVersion):
+            return NotImplemented
+
+        return self._key != other._key
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, _BaseVersion):
+            return NotImplemented
+
+        return self._key == other._key
+
     def __hash__(self) -> int:
         return hash(self._key)
 
@@ -85,29 +97,17 @@ class _BaseVersion:
 
         return self._key <= other._key
 
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key == other._key
-
-    def __ge__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
-
-        return self._key >= other._key
-
     def __gt__(self, other: "_BaseVersion") -> bool:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
         return self._key > other._key
 
-    def __ne__(self, other: object) -> bool:
+    def __ge__(self, other: "_BaseVersion") -> bool:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
 
-        return self._key != other._key
+        return self._key >= other._key
 
 
 # Deliberately not anchored to the start and end of the string, to make it
@@ -487,16 +487,20 @@ def _parse_letter_version(
 _local_version_separators = re.compile(r"[\._-]")
 
 
-def _parse_local_version(local: Optional[str]) -> Optional[LocalType]:
+def _parse_local_version(local: Optional[str]) ->Optional[LocalType]:
     """
     Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
     """
-    if local is not None:
-        return tuple(
-            part.lower() if not part.isdigit() else int(part)
-            for part in _local_version_separators.split(local)
-        )
-    return None
+    if local is None:
+        return None
+    
+    def try_int(s: str) -> Union[int, str]:
+        try:
+            return int(s)
+        except ValueError:
+            return s
+    
+    return tuple(try_int(part) for part in _local_version_separators.split(local))
 
 
 def _cmpkey(

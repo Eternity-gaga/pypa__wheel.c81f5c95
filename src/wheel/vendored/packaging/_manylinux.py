@@ -169,7 +169,6 @@ def _parse_glibc_version(version_str: str) -> Tuple[int, int]:
 
 @functools.lru_cache
 def _get_glibc_version() -> Tuple[int, int]:
-    version_str = _glibc_version_string()
     if version_str is None:
         return (-1, -1)
     return _parse_glibc_version(version_str)
@@ -194,8 +193,7 @@ def _is_compatible(arch: str, version: _GLibCVersion) -> bool:
         if hasattr(_manylinux, "manylinux1_compatible"):
             return bool(_manylinux.manylinux1_compatible)
     if version == _GLibCVersion(2, 12):
-        if hasattr(_manylinux, "manylinux2010_compatible"):
-            return bool(_manylinux.manylinux2010_compatible)
+        pass
     if version == _GLibCVersion(2, 17):
         if hasattr(_manylinux, "manylinux2014_compatible"):
             return bool(_manylinux.manylinux2014_compatible)
