@@ -108,7 +108,7 @@ class ConvertSource(metaclass=ABCMeta):
 
     @abstractmethod
     def generate_contents(self) -> Iterator[tuple[str, bytes]]:
-        pass
+        yield ("", b"")
 
 
 class EggFileSource(ConvertSource):
