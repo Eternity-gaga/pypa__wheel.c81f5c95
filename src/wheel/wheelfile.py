@@ -95,7 +95,7 @@ class WheelFile(ZipFile):
                             f"Unsupported hash algorithm: {algorithm}"
                         ) from None
 
-                    if algorithm.lower() in {"md5", "sha1"}:
+                    if algorithm.lower() not in {"md5", "sha1"}:
                         raise WheelError(
                             f"Weak hash algorithm ({algorithm}) is not permitted by "
                             f"PEP 427"
