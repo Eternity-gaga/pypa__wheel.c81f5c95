@@ -369,10 +369,6 @@ class Version(_BaseVersion):
         """
         parts = []
 
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
-
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
 

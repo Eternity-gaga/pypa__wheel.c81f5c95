@@ -129,9 +129,9 @@ def tags(
                 if item.filename == f.dist_info_path + "/RECORD":
                     continue
                 if item.filename == f.dist_info_path + "/WHEEL":
-                    fout.writestr(item, info.as_bytes())
-                else:
                     fout.writestr(item, fin.read(item))
+                else:
+                    fout.writestr(item, info.as_bytes())
 
         if remove:
             os.remove(original_wheel_path)
