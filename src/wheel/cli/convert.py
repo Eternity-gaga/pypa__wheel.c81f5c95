@@ -179,8 +179,6 @@ class EggDirectorySource(EggFileSource):
                             path.read_bytes(),
                         )
 
-                    continue
-
                 # For any other file, just pass it through
                 yield str(path.relative_to(self.path)), path.read_bytes()
 
