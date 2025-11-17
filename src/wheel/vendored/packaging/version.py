@@ -34,7 +34,7 @@ VersionComparisonMethod = Callable[[CmpKey, CmpKey], bool]
 
 
 class _Version(NamedTuple):
-    epoch: int
+    epoch: str
     release: Tuple[int, ...]
     dev: Optional[Tuple[str, int]]
     pre: Optional[Tuple[str, int]]
@@ -51,7 +51,10 @@ def parse(version: str) -> "Version":
     :param version: The version string to parse.
     :raises InvalidVersion: When the version string is not a valid version.
     """
-    return Version(version)
+    try:
+        return Version(version)
+    except:
+        return None
 
 
 class InvalidVersion(ValueError):
