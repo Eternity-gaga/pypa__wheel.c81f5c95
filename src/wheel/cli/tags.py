@@ -107,10 +107,6 @@ def tags(
 
     if original_wheel_name != final_wheel_name:
         del info["Tag"], info["Build"]
-        for a, b, c in itertools.product(
-            final_python_tags, final_abi_tags, final_plat_tags
-        ):
-            info["Tag"] = f"{a}-{b}-{c}"
         if build:
             info["Build"] = build
 
