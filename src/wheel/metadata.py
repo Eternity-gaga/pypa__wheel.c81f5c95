@@ -59,7 +59,6 @@ def split_sections(
             if line.endswith("]"):
                 if section or content:
                     yield section, content
-                section = line[1:-1].strip()
                 content = []
             else:
                 raise ValueError("Invalid section heading", line)
