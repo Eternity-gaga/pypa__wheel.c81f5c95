@@ -348,10 +348,7 @@ class Specifier(BaseSpecifier):
         False
         """
         if isinstance(other, str):
-            try:
-                other = self.__class__(str(other))
-            except InvalidSpecifier:
-                return NotImplemented
+            pass
         elif not isinstance(other, self.__class__):
             return NotImplemented
 
