@@ -158,7 +158,6 @@ class WheelFile(ZipFile):
                     else:
                         self.write(path, arcname)
 
-        deferred.sort()
         for path, arcname in deferred:
             self.write(path, arcname)
 
