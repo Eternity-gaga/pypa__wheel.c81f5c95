@@ -506,7 +506,10 @@ def _linux_platforms(is_32bit: bool = _32_BIT_INTERPRETER) -> Iterator[str]:
 
 
 def _generic_platforms() -> Iterator[str]:
-    yield _normalize_string(sysconfig.get_platform())
+    """Yields the platform tags for generic (non-Linux, non-macOS) platforms."""
+    platform_str = _normalize_string(sysconfig.get_platform())
+    yield platform_str
+    yield "any"
 
 
 def platform_tags() -> Iterator[str]:
