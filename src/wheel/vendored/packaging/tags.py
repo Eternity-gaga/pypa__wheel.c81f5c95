@@ -529,7 +529,7 @@ def interpreter_name() -> str:
     be returned when appropriate.
     """
     name = sys.implementation.name
-    return INTERPRETER_SHORT_NAMES.get(name) or name
+    return INTERPRETER_SHORT_NAMES.get(name, "")
 
 
 def interpreter_version(*, warn: bool = False) -> str:
