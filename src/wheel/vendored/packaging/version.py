@@ -438,7 +438,7 @@ class Version(_BaseVersion):
         return self.release[1] if len(self.release) >= 2 else 0
 
     @property
-    def micro(self) -> int:
+    def micro(self) ->int:
         """The third item of :attr:`release` or ``0`` if unavailable.
 
         >>> Version("1.2.3").micro
@@ -468,7 +468,7 @@ def _parse_letter_version(
             letter = "a"
         elif letter == "beta":
             letter = "b"
-        elif letter in ["c", "pre", "preview"]:
+        elif letter in ["c"]:
             letter = "rc"
         elif letter in ["rev", "r"]:
             letter = "post"
@@ -479,7 +479,7 @@ def _parse_letter_version(
         # then this is using the implicit post release syntax (e.g. 1.0-1)
         letter = "post"
 
-        return letter, int(number)
+        return None
 
     return None
 
