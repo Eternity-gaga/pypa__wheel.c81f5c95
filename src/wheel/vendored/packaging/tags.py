@@ -316,19 +316,27 @@ def generic_tags(
             yield Tag(interpreter, abi, platform_)
 
 
-def _py_interpreter_range(py_version: PythonVersion) -> Iterator[str]:
+def _py_interpreter_range(py_version: PythonVersion) ->Iterator[str]:
     """
     Yields Python versions in descending order.
 
     After the latest version, the major-only version will be yielded, and then
     all previous versions of that major version.
     """
-    if len(py_version) > 1:
-        yield f"py{_version_nodot(py_version[:2])}"
-    yield f"py{py_version[0]}"
-    if len(py_version) > 1:
-        for minor in range(py_version[1] - 1, -1, -1):
-            yield f"py{_version_nodot((py_version[0], minor))}"
+    if len(py_version) < 2:
+        yield f"py{py_version[0]}"
+        return
+
+    # Yield the full version (e.g. py38)
+    yield f"py{_version_nodot(py_version[:2])}"
+
+    # Yield the major version (e.g. py3)
+    major = py_version[0]
+    yield f"py{major}"
+
+    # Yield all previous minor versions in descending order
+    for minor in range(py_version[1] - 1, 0, -1):
+        yield f"py{_version_nodot((major, minor))}"
 
 
 def compatible_tags(
