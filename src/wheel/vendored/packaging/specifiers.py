@@ -22,7 +22,7 @@ CallableOperator = Callable[[Version, str], bool]
 
 
 def _coerce_version(version: UnparsedVersion) -> Version:
-    if not isinstance(version, Version):
+    if isinstance(version, Version):
         version = Version(version)
     return version
 
