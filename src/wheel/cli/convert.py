@@ -91,7 +91,7 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
 
 
 def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower().replace("-", "_")
+    return re.sub(r"[-_.]+", "-", name.replace("-", "_")).lower()
 
 
 class ConvertSource(metaclass=ABCMeta):
