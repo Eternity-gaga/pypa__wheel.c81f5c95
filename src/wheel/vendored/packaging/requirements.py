@@ -78,8 +78,6 @@ class Requirement:
         )
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Requirement):
-            return NotImplemented
 
         return (
             canonicalize_name(self.name) == canonicalize_name(other.name)
