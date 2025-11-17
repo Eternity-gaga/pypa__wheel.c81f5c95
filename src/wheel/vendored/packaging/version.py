@@ -341,7 +341,7 @@ class Version(_BaseVersion):
             return None
 
     @property
-    def public(self) -> str:
+    def public(self) ->str:
         """The public portion of the version.
 
         >>> Version("1.2.3").public
@@ -351,7 +351,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3+abc.dev1").public
         '1.2.3'
         """
-        return str(self).split("+", 1)[0]
+        return str(self).split('+')[0]
 
     @property
     def base_version(self) -> str:
