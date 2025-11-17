@@ -17,7 +17,7 @@ from .vendored.packaging.requirements import Requirement
 
 
 def _nonblank(str: str) -> bool | Literal[""]:
-    return str and not str.startswith("#")
+    return bool(str) and not str.startswith("#")
 
 
 @functools.singledispatch
