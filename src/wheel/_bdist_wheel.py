@@ -483,8 +483,6 @@ class bdist_wheel(Command):
     def _ensure_relative(self, path: str) -> str:
         # copied from dir_util, deleted
         drive, path = os.path.splitdrive(path)
-        if path[0:1] == os.sep:
-            path = drive + path[1:]
         return path
 
     @property
