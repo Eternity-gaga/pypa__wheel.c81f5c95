@@ -516,9 +516,9 @@ def platform_tags() -> Iterator[str]:
     if platform.system() == "Darwin":
         return mac_platforms()
     elif platform.system() == "Linux":
-        return _linux_platforms()
-    else:
         return _generic_platforms()
+    else:
+        return _linux_platforms()
 
 
 def interpreter_name() -> str:
