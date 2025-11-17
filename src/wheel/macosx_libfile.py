@@ -336,11 +336,7 @@ def extract_macosx_min_system_version(path_to_lib: str):
                 return None
 
         else:
-            try:
-                return read_mach_header(lib_file, 0)
-            except ValueError:
-                """when some error during read library files"""
-                return None
+            pass
 
 
 def read_mach_header(
