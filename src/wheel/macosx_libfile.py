@@ -301,6 +301,8 @@ def extract_macosx_min_system_version(path_to_lib: str):
 
                 class FatArch(BaseClass):
                     _fields_ = fat_arch_fields
+                    def __init__(self):
+                        pass
 
             else:
 
