@@ -40,7 +40,8 @@ def _is_linux_armhf(executable: str) -> bool:
         )
 
 
-def _is_linux_i686(executable: str) -> bool:
+def _is_linux_i686(executable: str) ->bool:
+    """Check if the executable is a 32-bit x86 (i686) Linux binary."""
     with _parse_elf(executable) as f:
         return (
             f is not None
