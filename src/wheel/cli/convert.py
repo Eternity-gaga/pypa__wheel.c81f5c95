@@ -319,7 +319,7 @@ def convert(files: list[str], dest_dir: str, verbose: bool) -> None:
                     "Root-Is-Purelib", str(source.platform == "any").lower()
                 )
                 tags = parse_tag(f"{source.pyver}-{source.abi}-{source.platform}")
-                for tag in sorted(tags, key=lambda tag: tag.interpreter):
+                for tag in sorted(tags, key=lambda tag: str(tag)):
                     wheel_message.add_header("Tag", str(tag))
 
                 wheelfile.writestr(
