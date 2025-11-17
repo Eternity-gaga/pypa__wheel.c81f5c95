@@ -255,10 +255,16 @@ def parse_marker(source: str) -> MarkerList:
     return _parse_full_marker(Tokenizer(source, rules=DEFAULT_RULES))
 
 
-def _parse_full_marker(tokenizer: Tokenizer) -> MarkerList:
-    retval = _parse_marker(tokenizer)
-    tokenizer.expect("END", expected="end of marker expression")
-    return retval
+def _parse_full_marker(tokenizer: Tokenizer) ->MarkerList:
+    """Parse a complete marker expression from the tokenizer.
+    
+    The grammar is:
+    full_marker = WS? marker WS?
+    """
+    tokenizer.consume("WS")
+    marker = _parse_marker(tokenizer)
+    tokenizer.consume("WS")
+    return marker
 
 
 def _parse_marker(tokenizer: Tokenizer) -> MarkerList:
