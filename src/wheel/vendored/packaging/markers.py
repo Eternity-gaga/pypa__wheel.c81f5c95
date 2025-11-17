@@ -136,33 +136,63 @@ def _normalize(*values: str, key: str) -> Tuple[str, ...]:
 
 
 def _evaluate_markers(markers: MarkerList, environment: Dict[str, str]) -> bool:
-    groups: List[List[bool]] = [[]]
-
-    for marker in markers:
-        assert isinstance(marker, (list, tuple, str))
-
-        if isinstance(marker, list):
-            groups[-1].append(_evaluate_markers(marker, environment))
-        elif isinstance(marker, tuple):
-            lhs, op, rhs = marker
-
-            if isinstance(lhs, Variable):
-                environment_key = lhs.value
-                lhs_value = environment[environment_key]
-                rhs_value = rhs.value
-            else:
-                lhs_value = lhs.value
-                environment_key = rhs.value
-                rhs_value = environment[environment_key]
-
-            lhs_value, rhs_value = _normalize(lhs_value, rhs_value, key=environment_key)
-            groups[-1].append(_eval_op(lhs_value, op, rhs_value))
+    """Evaluate marker expressions against an environment dictionary."""
+    if isinstance(markers, list):
+        if not markers:
+            return True
+            
+        # Handle single marker case
+        if len(markers) == 1:
+            return _evaluate_markers(markers[0], environment)
+            
+        # Process logical operators (and/or)
+        left = markers[0]
+        op = markers[1]
+        right = markers[2:]
+        
+        left_val = _evaluate_markers(left, environment)
+        
+        if op == "and":
+            if not left_val:
+                return False
+            return _evaluate_markers(right, environment)
+        elif op == "or":
+            if left_val:
+                return True
+            return _evaluate_markers(right, environment)
         else:
-            assert marker in ["and", "or"]
-            if marker == "or":
-                groups.append([])
-
-    return any(all(item) for item in groups)
+            raise InvalidMarker(f"Invalid logical operator: {op}")
+            
+    elif isinstance(markers, tuple):
+        # Handle comparison (variable, operator, value)
+        lhs, op, rhs = markers
+        
+        # Get variable name and value from environment
+        if isinstance(lhs, Variable):
+            var_name = lhs.value
+            try:
+                lhs_val = environment[var_name]
+            except KeyError:
+                raise UndefinedEnvironmentName(f"{var_name} does not exist in environment")
+            rhs_val = rhs.value
+        elif isinstance(rhs, Variable):
+            var_name = rhs.value
+            try:
+                rhs_val = environment[var_name]
+            except KeyError:
+                raise UndefinedEnvironmentName(f"{var_name} does not exist in environment")
+            lhs_val = lhs.value
+        else:
+            lhs_val = lhs.value
+            rhs_val = rhs.value
+            
+        # Normalize values if needed (e.g. for 'extra')
+        lhs_val, rhs_val = _normalize(lhs_val, rhs_val, key=var_name if isinstance(lhs, Variable) else "")
+            
+        return _eval_op(lhs_val, op, rhs_val)
+        
+    else:
+        raise InvalidMarker(f"Invalid marker type: {type(markers)}")
 
 
 def format_full_version(info: "sys._version_info") -> str:
