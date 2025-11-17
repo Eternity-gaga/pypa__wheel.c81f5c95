@@ -543,22 +543,14 @@ class Specifier(BaseSpecifier):
         True
         """
 
-        # Determine if prereleases are to be allowed or not.
         if prereleases is None:
             prereleases = self.prereleases
 
-        # Normalize item to a Version, this allows us to have a shortcut for
-        # "2.0" in Specifier(">=2")
         normalized_item = _coerce_version(item)
 
-        # Determine if we should be supporting prereleases in this specifier
-        # or not, if we do not support prereleases than we can short circuit
-        # logic if this version is a prereleases.
-        if normalized_item.is_prerelease and not prereleases:
+        if not normalized_item.is_prerelease and not prereleases:
             return False
 
-        # Actually do the comparison to determine if this item is contained
-        # within this Specifier or not.
         operator_callable: CallableOperator = self._get_operator(self.operator)
         return operator_callable(normalized_item, self.version)
 
