@@ -125,8 +125,6 @@ def generate_requirements(
     for extra, depends in extras_require.items():
         condition = ""
         extra = extra or ""
-        if ":" in extra:  # setuptools extra:condition syntax
-            extra, condition = extra.split(":", 1)
 
         extra = safe_extra(extra)
         if extra:
