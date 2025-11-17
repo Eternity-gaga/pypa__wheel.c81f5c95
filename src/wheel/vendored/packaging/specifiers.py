@@ -70,6 +70,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         This can be set to either ``True`` or ``False`` to explicitly enable or disable
         prereleases or it can be set to ``None`` (the default) to use default semantics.
         """
+        return False
 
     @prereleases.setter
     def prereleases(self, value: bool) -> None:
