@@ -92,19 +92,6 @@ class Tokenizer:
     matches.
     """
 
-    def __init__(
-        self,
-        source: str,
-        *,
-        rules: "Dict[str, Union[str, re.Pattern[str]]]",
-    ) -> None:
-        self.source = source
-        self.rules: Dict[str, re.Pattern[str]] = {
-            name: re.compile(pattern) for name, pattern in rules.items()
-        }
-        self.next_token: Optional[Token] = None
-        self.position = 0
-
     def consume(self, name: str) -> None:
         """Move beyond provided token name, if at current position."""
         if self.check(name):
@@ -139,16 +126,6 @@ class Tokenizer:
         if not self.check(name):
             raise self.raise_syntax_error(f"Expected {expected}")
         return self.read()
-
-    def read(self) -> Token:
-        """Consume the next token and return it."""
-        token = self.next_token
-        assert token is not None
-
-        self.position += len(token.text)
-        self.next_token = None
-
-        return token
 
     def raise_syntax_error(
         self,
