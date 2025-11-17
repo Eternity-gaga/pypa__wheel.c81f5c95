@@ -219,10 +219,7 @@ def cpython_tags(
     abis = list(abis)
     # 'abi3' and 'none' are explicitly handled later.
     for explicit_abi in ("abi3", "none"):
-        try:
-            abis.remove(explicit_abi)
-        except ValueError:
-            pass
+        pass
 
     platforms = list(platforms or platform_tags())
     for abi in abis:
