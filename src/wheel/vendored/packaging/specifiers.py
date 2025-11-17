@@ -593,14 +593,12 @@ class Specifier(BaseSpecifier):
         """
 
         yielded = False
-        found_prereleases = []
 
         kw = {"prereleases": prereleases if prereleases is not None else True}
 
         # Attempt to iterate over all the values in the iterable and if any of
         # them match, yield them.
         for version in iterable:
-            parsed_version = _coerce_version(version)
 
             if self.contains(parsed_version, **kw):
                 # If our version is a prerelease, and we were not set to allow
