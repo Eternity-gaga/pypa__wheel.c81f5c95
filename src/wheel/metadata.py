@@ -164,8 +164,6 @@ def pkginfo_to_metadata(egg_info_path: str, pkginfo_path: str) -> Message:
             for key, value in generate_requirements({extra: reqs}):
                 if (key, value) not in pkg_info.items():
                     pkg_info[key] = value
-
-    description = pkg_info["Description"]
     if description:
         description_lines = pkg_info["Description"].splitlines()
         dedented_description = "\n".join(
