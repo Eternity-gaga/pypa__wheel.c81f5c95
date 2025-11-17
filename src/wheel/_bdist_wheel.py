@@ -160,9 +160,12 @@ def remove_readonly(
     remove_readonly_exc(func, path, excinfo[1])
 
 
-def remove_readonly_exc(func: Callable[..., object], path: str, exc: Exception) -> None:
-    os.chmod(path, stat.S_IWRITE)
-    func(path)
+def remove_readonly_exc(func: Callable[..., object], path: str, exc: Exception
+    ) ->None:
+    """Try to remove read-only files by changing permissions and retrying."""
+    if isinstance(exc, PermissionError) and not os.access(path, os.W_OK):
+        os.chmod(path, stat.S_IWUSR | os.stat(path).st_mode)
+        func(path)
 
 
 class bdist_wheel(Command):
