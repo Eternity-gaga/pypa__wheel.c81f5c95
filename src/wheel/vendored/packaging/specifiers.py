@@ -364,24 +364,40 @@ class Specifier(BaseSpecifier):
         return operator_callable
 
     def _compare_compatible(self, prospective: Version, spec: str) -> bool:
-        # Compatible releases have an equivalent combination of >= and ==. That
-        # is that ~=2.2 is equivalent to >=2.2,==2.*. This allows us to
-        # implement this in terms of the other specifiers instead of
-        # implementing it ourselves. The only thing we need to do is construct
-        # the other specifiers.
-
-        # We want everything but the last item in the version, but we want to
-        # ignore suffix segments.
-        prefix = _version_join(
-            list(itertools.takewhile(_is_not_suffix, _version_split(spec)))[:-1]
-        )
-
-        # Add the prefix notation to the end of our string
-        prefix += ".*"
-
-        return self._get_operator(">=")(prospective, spec) and self._get_operator("==")(
-            prospective, prefix
-        )
+        """Check if the prospective version is compatible with the spec version.
+    
+        The compatible release operator (~=) requires that:
+        1. The version must be >= the specified version
+        2. The version must be < the next major version (if major version is specified)
+           or next minor version (if minor version is specified), etc.
+        """
+        spec_version = Version(spec)
+    
+        # First check if the prospective version is >= the spec version
+        if not (prospective >= spec_version):
+            return False
+    
+        # Get the release segments of the spec version
+        spec_parts = list(spec_version.release)
+    
+        # For compatible release, we increment the last non-zero part
+        # and zero out all parts after it
+        for i in range(len(spec_parts) - 1):
+            if spec_parts[i] != 0:
+                # Found the last non-zero part, increment it and zero out rest
+                spec_parts[i] += 1
+                for j in range(i + 1, len(spec_parts)):
+                    spec_parts[j] = 0
+                break
+        else:
+            # All parts except last are zero, increment last part
+            spec_parts[-1] += 1
+    
+        # Create the upper bound version
+        upper_bound = Version(".".join(str(x) for x in spec_parts))
+    
+        # Check if prospective version is less than upper bound
+        return prospective < upper_bound
 
     def _compare_equal(self, prospective: Version, spec: str) -> bool:
         # We need special logic to handle prefix matching
