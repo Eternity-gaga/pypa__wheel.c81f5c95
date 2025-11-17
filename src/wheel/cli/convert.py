@@ -260,17 +260,6 @@ class WininstFileSource(ConvertSource):
                 prefix, target_filename = filename.split("/", 1)
                 if egg_info_re.search(target_filename):
                     basename = target_filename.rsplit("/", 1)[-1]
-                    if basename == "requires.txt":
-                        requires = zip_file.read(filename).decode("utf-8")
-                        convert_requires(requires, self.metadata)
-                    elif basename == "PKG-INFO":
-                        pkginfo = zip_file.read(filename).decode("utf-8")
-                        convert_pkg_info(pkginfo, self.metadata)
-                    elif basename == "entry_points.txt":
-                        yield (
-                            f"{dist_info_dir}/entry_points.txt",
-                            zip_file.read(filename),
-                        )
 
                     continue
                 elif prefix == "SCRIPTS":
