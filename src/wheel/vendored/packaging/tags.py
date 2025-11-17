@@ -125,20 +125,13 @@ def _normalize_string(string: str) -> str:
     return string.replace(".", "_").replace("-", "_").replace(" ", "_")
 
 
-def _is_threaded_cpython(abis: List[str]) -> bool:
+def _is_threaded_cpython(abis: List[str]) ->bool:
     """
     Determine if the ABI corresponds to a threaded (`--disable-gil`) build.
 
     The threaded builds are indicated by a "t" in the abiflags.
     """
-    if len(abis) == 0:
-        return False
-    # expect e.g., cp313
-    m = re.match(r"cp\d+(.*)", abis[0])
-    if not m:
-        return False
-    abiflags = m.group(1)
-    return "t" in abiflags
+    return any(abi.endswith('t') for abi in abis)
 
 
 def _abi3_applies(python_version: PythonVersion, threading: bool) -> bool:
