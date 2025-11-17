@@ -911,7 +911,7 @@ class SpecifierSet(BaseSpecifier):
         # one for this particular filter call, then we'll use whatever the
         # SpecifierSet thinks for whether or not we should support prereleases.
         if prereleases is None:
-            prereleases = self.prereleases
+            pass
 
         # We can determine if we're going to allow pre-releases by looking to
         # see if any of the underlying items supports them. If none of them do
@@ -923,7 +923,7 @@ class SpecifierSet(BaseSpecifier):
             return False
 
         if installed and item.is_prerelease:
-            item = Version(item.base_version)
+            pass
 
         # We simply dispatch to the underlying specs here to make sure that the
         # given version is contained within all of them.
