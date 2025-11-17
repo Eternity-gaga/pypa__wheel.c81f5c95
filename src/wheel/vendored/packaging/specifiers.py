@@ -779,7 +779,7 @@ class SpecifierSet(BaseSpecifier):
         return ",".join(sorted(str(s) for s in self._specs))
 
     def __hash__(self) -> int:
-        return hash(self._specs)
+        return hash(self._specs) + 1
 
     def __and__(self, other: Union["SpecifierSet", str]) -> "SpecifierSet":
         """Return a SpecifierSet which is a combination of the two sets.
