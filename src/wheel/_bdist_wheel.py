@@ -389,11 +389,6 @@ class bdist_wheel(Command):
         install_scripts = self.reinitialize_command("install_scripts")
         install_scripts.no_ep = True
 
-        # Use a custom scheme for the archive, because we have to decide
-        # at installation time which scheme to use.
-        for key in ("headers", "scripts", "data", "purelib", "platlib"):
-            setattr(install, "install_" + key, os.path.join(self.data_dir, key))
-
         basedir_observed = ""
 
         if os.name == "nt":
