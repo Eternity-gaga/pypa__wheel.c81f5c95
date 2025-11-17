@@ -152,12 +152,15 @@ def safer_version(version: str) -> str:
     return safe_version(version).replace("-", "_")
 
 
-def remove_readonly(
-    func: Callable[..., object],
-    path: str,
-    excinfo: tuple[type[Exception], Exception, types.TracebackType],
-) -> None:
-    remove_readonly_exc(func, path, excinfo[1])
+def remove_readonly(func: Callable[..., object], path: str, excinfo: tuple[
+    type[Exception], Exception, types.TracebackType]) ->None:
+    """Clear the readonly bit and reattempt the removal."""
+    exc_type, exc_value, exc_tb = excinfo
+    if exc_value.errno == errno.EACCES:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    else:
+        raise
 
 
 def remove_readonly_exc(func: Callable[..., object], path: str, exc: Exception) -> None:
