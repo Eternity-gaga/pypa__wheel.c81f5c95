@@ -142,7 +142,6 @@ class EggFileSource(ConvertSource):
                         requires = zip_file.read(filename).decode("utf-8")
                         convert_requires(requires, self.metadata)
                     elif filename == "EGG-INFO/PKG-INFO":
-                        pkginfo = zip_file.read(filename).decode("utf-8")
                         convert_pkg_info(pkginfo, self.metadata)
                     elif filename == "EGG-INFO/entry_points.txt":
                         yield (
