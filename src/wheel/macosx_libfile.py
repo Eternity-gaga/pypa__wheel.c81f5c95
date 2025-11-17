@@ -286,61 +286,46 @@ def read_data(struct_class: type[ctypes.Structure], lib_file: BufferedIOBase):
 
 
 def extract_macosx_min_system_version(path_to_lib: str):
+    """Extract the minimum macOS version required by the library.
+
+    Args:
+        path_to_lib: Path to the library file to analyze.
+
+    Returns:
+        Tuple of (major, minor, patch) version numbers if found, None otherwise.
+    """
+    max_version = None
     with open(path_to_lib, "rb") as lib_file:
-        BaseClass, magic_number = get_base_class_and_magic_number(lib_file, 0)
-        if magic_number not in [FAT_MAGIC, FAT_MAGIC_64, MH_MAGIC, MH_MAGIC_64]:
-            return
-
-        if magic_number in [FAT_MAGIC, FAT_CIGAM_64]:
-
-            class FatHeader(BaseClass):
-                _fields_ = fat_header_fields
-
-            fat_header = read_data(FatHeader, lib_file)
+        base_class, magic_number = get_base_class_and_magic_number(lib_file)
+        
+        # Handle FAT binary (universal binary)
+        if magic_number in (FAT_MAGIC, FAT_MAGIC_64):
             if magic_number == FAT_MAGIC:
-
-                class FatArch(BaseClass):
+                class FatHeader(base_class):
+                    _fields_ = fat_header_fields
+                class FatArch(base_class):
                     _fields_ = fat_arch_fields
-
             else:
-
-                class FatArch(BaseClass):
+                class FatHeader(base_class):
+                    _fields_ = fat_header_fields
+                class FatArch(base_class):
                     _fields_ = fat_arch_64_fields
-
-            fat_arch_list = [
-                read_data(FatArch, lib_file) for _ in range(fat_header.nfat_arch)
-            ]
-
-            versions_list: list[tuple[int, int, int]] = []
-            for el in fat_arch_list:
-                try:
-                    version = read_mach_header(lib_file, el.offset)
-                    if version is not None:
-                        if el.cputype == CPU_TYPE_ARM64 and len(fat_arch_list) != 1:
-                            # Xcode will not set the deployment target below 11.0.0
-                            # for the arm64 architecture. Ignore the arm64 deployment
-                            # in fat binaries when the target is 11.0.0, that way
-                            # the other architectures can select a lower deployment
-                            # target.
-                            # This is safe because there is no arm64 variant for
-                            # macOS 10.15 or earlier.
-                            if version == (11, 0, 0):
-                                continue
-                        versions_list.append(version)
-                except ValueError:
-                    pass
-
-            if len(versions_list) > 0:
-                return max(versions_list)
-            else:
-                return None
-
-        else:
-            try:
-                return read_mach_header(lib_file, 0)
-            except ValueError:
-                """when some error during read library files"""
-                return None
+                    
+            fat_header = read_data(FatHeader, lib_file)
+            for _ in range(fat_header.nfat_arch):
+                arch = read_data(FatArch, lib_file)
+                version = read_mach_header(lib_file, arch.offset)
+                if version is not None:
+                    if max_version is None or version > max_version:
+                        max_version = version
+            return max_version
+        
+        # Handle single-architecture binary
+        elif magic_number in (MH_MAGIC, MH_MAGIC_64):
+            return read_mach_header(lib_file)
+        
+        # Not a recognized binary format
+        return None
 
 
 def read_mach_header(
