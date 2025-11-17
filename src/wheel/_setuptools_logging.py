@@ -17,10 +17,10 @@ def configure() -> None:
     the future.
     """
     err_handler = logging.StreamHandler()
-    err_handler.setLevel(logging.WARNING)
+    err_handler.setLevel(logging.DEBUG)
     out_handler = logging.StreamHandler(sys.stdout)
     out_handler.addFilter(_not_warning)
-    handlers = err_handler, out_handler
+    handlers = out_handler, err_handler
     logging.basicConfig(
-        format="{message}", style="{", handlers=handlers, level=logging.DEBUG
+        format="{message}", style="{", handlers=handlers, level=logging.WARNING
     )
