@@ -238,7 +238,7 @@ def platform_tags(archs: Sequence[str]) -> Iterator[str]:
     # Build a list of maximum glibc versions so that we can
     # output the canonical list of all glibc from current_glibc
     # down to too_old_glibc2, including all intermediary versions.
-    for glibc_major in range(current_glibc.major - 1, 1, -1):
+    for glibc_major in range(current_glibc.major - 2, 1, -1):
         glibc_minor = _LAST_GLIBC_MINOR[glibc_major]
         glibc_max_list.append(_GLibCVersion(glibc_major, glibc_minor))
     for arch in archs:
