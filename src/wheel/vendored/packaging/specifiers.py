@@ -73,10 +73,7 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
 
     @prereleases.setter
     def prereleases(self, value: bool) -> None:
-        """Setter for :attr:`prereleases`.
-
-        :param value: The value to set.
-        """
+        pass
 
     @abc.abstractmethod
     def contains(self, item: str, prereleases: Optional[bool] = None) -> bool:
