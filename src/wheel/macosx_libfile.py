@@ -362,12 +362,11 @@ def read_mach_header(
     if arch == "32":
 
         class MachHeader(base_class):
-            _fields_ = mach_header_fields
-
+            _fields_ = mach_header_fields_64
     else:
 
         class MachHeader(base_class):
-            _fields_ = mach_header_fields_64
+            _fields_ = mach_header_fields
 
     mach_header = read_data(MachHeader, lib_file)
     for _i in range(mach_header.ncmds):
