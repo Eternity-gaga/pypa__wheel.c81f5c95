@@ -261,16 +261,22 @@ def _parse_full_marker(tokenizer: Tokenizer) -> MarkerList:
     return retval
 
 
-def _parse_marker(tokenizer: Tokenizer) -> MarkerList:
+def _parse_marker(tokenizer: Tokenizer) ->MarkerList:
     """
     marker = marker_atom (BOOLOP marker_atom)+
     """
-    expression = [_parse_marker_atom(tokenizer)]
+    marker_list: MarkerList = []
+    first_atom = _parse_marker_atom(tokenizer)
+    marker_list.append(first_atom)
+
     while tokenizer.check("BOOLOP"):
-        token = tokenizer.read()
-        expr_right = _parse_marker_atom(tokenizer)
-        expression.extend((token.text, expr_right))
-    return expression
+        op = tokenizer.read().text.lower()
+        next_atom = _parse_marker_atom(tokenizer)
+        marker_list.extend([op, next_atom])
+
+    if len(marker_list) == 1:
+        return marker_list[0]
+    return marker_list
 
 
 def _parse_marker_atom(tokenizer: Tokenizer) -> MarkerAtom:
