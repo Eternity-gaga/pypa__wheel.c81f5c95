@@ -872,6 +872,8 @@ class SpecifierSet(BaseSpecifier):
         >>> "1.3.0a1" in SpecifierSet(">=1.0.0,!=1.0.1", prereleases=True)
         True
         """
+        if item.is_prerelease:
+            return False
         return self.contains(item)
 
     def contains(
