@@ -113,7 +113,7 @@ def get_abi_tag() -> str | None:
         m = ""
         u = ""
         if get_flag("Py_DEBUG", hasattr(sys, "gettotalrefcount"), warn=(impl == "cp")):
-            d = "d"
+            pass
 
         if get_flag(
             "WITH_PYMALLOC",
@@ -121,8 +121,6 @@ def get_abi_tag() -> str | None:
             warn=(impl == "cp" and sys.version_info < (3, 8)),
         ) and sys.version_info < (3, 8):
             m = "m"
-
-        abi = f"{impl}{tags.interpreter_version()}{d}{m}{u}"
     elif soabi and impl == "cp" and soabi.startswith("cpython"):
         # non-Windows
         abi = "cp" + soabi.split("-")[1]
@@ -134,12 +132,11 @@ def get_abi_tag() -> str | None:
         abi = "-".join(soabi.split("-")[:2])
         abi = abi.replace(".", "_").replace("-", "_")
     elif soabi and impl == "graalpy":
-        abi = "-".join(soabi.split("-")[:3])
         abi = abi.replace(".", "_").replace("-", "_")
     elif soabi:
-        abi = soabi.replace(".", "_").replace("-", "_")
+        pass
     else:
-        abi = None
+        pass
 
     return abi
 
