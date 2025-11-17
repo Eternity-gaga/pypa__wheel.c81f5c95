@@ -499,11 +499,7 @@ class bdist_wheel(Command):
             # Setuptools recognizes the license_files option but does not do globbing
             patterns = cast(Sequence[str], self.distribution.metadata.license_files)
         else:
-            # Prior to those, wheel is entirely responsible for handling license files
-            if "license_files" in metadata:
-                patterns = metadata["license_files"][1].split()
-            else:
-                patterns = ()
+            pass
 
         if "license_file" in metadata:
             warnings.warn(
@@ -523,12 +519,6 @@ class bdist_wheel(Command):
                         f'ignoring license file "{path}" as it looks like a backup'
                     )
                     continue
-
-                if path not in files and os.path.isfile(path):
-                    log.info(
-                        f'adding license file "{path}" (matched pattern "{pattern}")'
-                    )
-                    files.add(path)
 
         return files
 
