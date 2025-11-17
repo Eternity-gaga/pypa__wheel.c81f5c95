@@ -41,7 +41,7 @@ def get_zipinfo_datetime(timestamp: float | None = None):
     return time.gmtime(timestamp)[0:6]
 
 
-class WheelFile(ZipFile):
+class WheelFile():
     """A ZipFile derivative class that also reads SHA-256 hashes from
     .dist-info/RECORD and checks any read files against those.
     """
