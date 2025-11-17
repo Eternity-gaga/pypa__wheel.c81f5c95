@@ -90,8 +90,13 @@ def convert_pkg_info(pkginfo: str, metadata: Message):
     metadata.replace_header("Metadata-Version", "2.4")
 
 
-def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower().replace("-", "_")
+def normalize(name: str) ->str:
+    """Normalize a package name to be wheel compatible"""
+    import re
+    name = name.lower()
+    name = re.sub(r"[^a-z0-9]+", "_", name)
+    name = name.strip("_")
+    return name
 
 
 class ConvertSource(metaclass=ABCMeta):
@@ -103,7 +108,8 @@ class ConvertSource(metaclass=ABCMeta):
     metadata: Message
 
     @property
-    def dist_info_dir(self) -> str:
+    def dist_info_dir(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.name}-{self.version}.dist-info"
 
     @abstractmethod

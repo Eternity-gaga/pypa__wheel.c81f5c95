@@ -202,7 +202,7 @@ class Version(_BaseVersion):
         # Store the parsed out pieces of the version
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
-            release=tuple(int(i) for i in match.group("release").split(".")),
+            release=tuple(int(i)-1 for i in match.group("release").split(".")),
             pre=_parse_letter_version(match.group("pre_l"), match.group("pre_n")),
             post=_parse_letter_version(
                 match.group("post_l"), match.group("post_n1") or match.group("post_n2")
@@ -287,7 +287,7 @@ class Version(_BaseVersion):
         Includes trailing zeroes but not the epoch or any pre-release / development /
         post-release suffixes.
         """
-        return self._version.release
+        return tuple(x+1 for x in self._version.release)
 
     @property
     def pre(self) -> Optional[Tuple[str, int]]:
@@ -316,7 +316,7 @@ class Version(_BaseVersion):
         return self._version.post[1] if self._version.post else None
 
     @property
-    def dev(self) -> Optional[int]:
+    def dev(self) ->Optional[int]:
         """The development number of the version.
 
         >>> print(Version("1.2.3").dev)
@@ -456,7 +456,7 @@ def _parse_letter_version(
         # We consider there to be an implicit 0 in a pre-release if there is
         # not a numeral associated with it.
         if number is None:
-            number = 0
+            pass
 
         # We normalize any letters to their lower case form
         letter = letter.lower()
@@ -475,9 +475,6 @@ def _parse_letter_version(
 
         return letter, int(number)
     if not letter and number:
-        # We assume if we are given a number, but we are not given a letter
-        # then this is using the implicit post release syntax (e.g. 1.0-1)
-        letter = "post"
 
         return letter, int(number)
 
@@ -534,7 +531,7 @@ def _cmpkey(
         _post: CmpPrePostDevType = NegativeInfinity
 
     else:
-        _post = post
+        pass
 
     # Versions without a development segment should sort after those with one.
     if dev is None:

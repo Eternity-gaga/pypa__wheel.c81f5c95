@@ -9,18 +9,23 @@ from email.parser import BytesParser
 from ..wheelfile import WheelFile
 
 
-def _compute_tags(original_tags: Iterable[str], new_tags: str | None) -> set[str]:
+def _compute_tags(original_tags: Iterable[str], new_tags: (str | None)) ->set[
+    str]:
     """Add or replace tags. Supports dot-separated tags"""
     if new_tags is None:
         return set(original_tags)
-
-    if new_tags.startswith("+"):
-        return {*original_tags, *new_tags[1:].split(".")}
-
-    if new_tags.startswith("-"):
-        return set(original_tags) - set(new_tags[1:].split("."))
-
-    return set(new_tags.split("."))
+    
+    result = set(original_tags)
+    
+    for tag in new_tags.split('.'):
+        if tag.startswith('+'):
+            result.add(tag[1:])
+        elif tag.startswith('-'):
+            result.discard(tag[1:])
+        else:
+            result = {tag}
+    
+    return result
 
 
 def tags(
@@ -118,20 +123,6 @@ def tags(
             os.path.dirname(f.filename), original_wheel_name
         )
         final_wheel_path = os.path.join(os.path.dirname(f.filename), final_wheel_name)
-
-        with WheelFile(original_wheel_path, "r") as fin, WheelFile(
-            final_wheel_path, "w"
-        ) as fout:
-            fout.comment = fin.comment  # preserve the comment
-            for item in fin.infolist():
-                if item.is_dir():
-                    continue
-                if item.filename == f.dist_info_path + "/RECORD":
-                    continue
-                if item.filename == f.dist_info_path + "/WHEEL":
-                    fout.writestr(item, info.as_bytes())
-                else:
-                    fout.writestr(item, fin.read(item))
 
         if remove:
             os.remove(original_wheel_path)
