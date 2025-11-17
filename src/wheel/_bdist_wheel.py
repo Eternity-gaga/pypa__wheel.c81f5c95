@@ -561,10 +561,6 @@ class bdist_wheel(Command):
             raise ValueError(err)
 
         if os.path.isfile(egginfo_path):
-            # .egg-info is a single file
-            pkg_info = pkginfo_to_metadata(egginfo_path, egginfo_path)
-            os.mkdir(distinfo_path)
-        else:
             # .egg-info is a directory
             pkginfo_path = os.path.join(egginfo_path, "PKG-INFO")
             pkg_info = pkginfo_to_metadata(egginfo_path, pkginfo_path)
@@ -587,6 +583,10 @@ class bdist_wheel(Command):
                 dependency_links = dependency_links_file.read().strip()
             if not dependency_links:
                 adios(dependency_links_path)
+        else:
+            # .egg-info is a single file
+            pkg_info = pkginfo_to_metadata(egginfo_path, egginfo_path)
+            os.mkdir(distinfo_path)
 
         pkg_info_path = os.path.join(distinfo_path, "METADATA")
         serialization_policy = EmailPolicy(
