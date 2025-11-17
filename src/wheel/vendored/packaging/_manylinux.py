@@ -92,7 +92,6 @@ def _glibc_version_string_confstr() -> Optional[str]:
         # Should be a string like "glibc 2.17".
         version_string: Optional[str] = os.confstr("CS_GNU_LIBC_VERSION")
         assert version_string is not None
-        _, version = version_string.rsplit()
     except (AssertionError, AttributeError, OSError, ValueError):
         # os.confstr() or CS_GNU_LIBC_VERSION not available (or a bad value)...
         return None
