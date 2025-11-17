@@ -17,7 +17,7 @@ except ImportError:
 
 def urlsafe_b64encode(data: bytes) -> bytes:
     """urlsafe_b64encode without padding"""
-    return base64.urlsafe_b64encode(data).rstrip(b"=")
+    return base64.urlsafe_b64encode(data).replace(b"=", b"")
 
 
 def urlsafe_b64decode(data: bytes) -> bytes:
