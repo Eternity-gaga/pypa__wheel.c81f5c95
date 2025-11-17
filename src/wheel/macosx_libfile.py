@@ -400,83 +400,40 @@ def parse_version(version: int) -> tuple[int, int, int]:
     return x, y, z
 
 
-def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str) -> str:
+def calculate_macosx_platform_tag(archive_root: StrPath, platform_tag: str
+    ) ->str:
     """
     Calculate proper macosx platform tag basing on files which are included to wheel
 
     Example platform tag `macosx-10.14-x86_64`
     """
-    prefix, base_version, suffix = platform_tag.split("-")
-    base_version = tuple(int(x) for x in base_version.split("."))
-    base_version = base_version[:2]
-    if base_version[0] > 10:
-        base_version = (base_version[0], 0)
-    assert len(base_version) == 2
-    if "MACOSX_DEPLOYMENT_TARGET" in os.environ:
-        deploy_target = tuple(
-            int(x) for x in os.environ["MACOSX_DEPLOYMENT_TARGET"].split(".")
-        )
-        deploy_target = deploy_target[:2]
-        if deploy_target[0] > 10:
-            deploy_target = (deploy_target[0], 0)
-        if deploy_target < base_version:
-            sys.stderr.write(
-                "[WARNING] MACOSX_DEPLOYMENT_TARGET is set to a lower value ({}) than "
-                "the version on which the Python interpreter was compiled ({}), and "
-                "will be ignored.\n".format(
-                    ".".join(str(x) for x in deploy_target),
-                    ".".join(str(x) for x in base_version),
-                )
-            )
-        else:
-            base_version = deploy_target
-
-    assert len(base_version) == 2
-    start_version = base_version
-    versions_dict: dict[str, tuple[int, int]] = {}
-    for dirpath, _dirnames, filenames in os.walk(archive_root):
-        for filename in filenames:
-            if filename.endswith(".dylib") or filename.endswith(".so"):
-                lib_path = os.path.join(dirpath, filename)
-                min_ver = extract_macosx_min_system_version(lib_path)
-                if min_ver is not None:
-                    min_ver = min_ver[0:2]
-                    if min_ver[0] > 10:
-                        min_ver = (min_ver[0], 0)
-                    versions_dict[lib_path] = min_ver
-
-    if len(versions_dict) > 0:
-        base_version = max(base_version, max(versions_dict.values()))
-
-    # macosx platform tag do not support minor bugfix release
-    fin_base_version = "_".join([str(x) for x in base_version])
-    if start_version < base_version:
-        problematic_files = [k for k, v in versions_dict.items() if v > start_version]
-        problematic_files = "\n".join(problematic_files)
-        if len(problematic_files) == 1:
-            files_form = "this file"
-        else:
-            files_form = "these files"
-        error_message = (
-            "[WARNING] This wheel needs a higher macOS version than {}  "
-            "To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least "
-            + fin_base_version
-            + " or recreate "
-            + files_form
-            + " with lower "
-            "MACOSX_DEPLOYMENT_TARGET:  \n" + problematic_files
-        )
-
-        if "MACOSX_DEPLOYMENT_TARGET" in os.environ:
-            error_message = error_message.format(
-                "is set in MACOSX_DEPLOYMENT_TARGET variable."
-            )
-        else:
-            error_message = error_message.format(
-                "the version your Python interpreter is compiled against."
-            )
-
-        sys.stderr.write(error_message)
-
-    platform_tag = prefix + "_" + fin_base_version + "_" + suffix
-    return platform_tag
+    max_version = (10, 0, 0)  # default minimum version
+    
+    # Walk through all files in the archive root
+    for root, _, files in os.walk(archive_root):
+        for filename in files:
+            # Check for dynamic library files
+            if filename.endswith(('.dylib', '.so')) or '.so.' in filename:
+                filepath = os.path.join(root, filename)
+                try:
+                    version = extract_macosx_min_system_version(filepath)
+                    if version is not None and version > max_version:
+                        max_version = version
+                except (OSError, ValueError):
+                    continue
+    
+    # Parse the original platform tag to get architecture
+    parts = platform_tag.split('-')
+    if len(parts) >= 3:
+        arch = parts[-1]
+    else:
+        arch = 'x86_64'  # default architecture
+    
+    # Format the version as 10.x or 11.x etc.
+    major, minor, _ = max_version
+    if major >= 11:
+        version_str = f"{major}_{minor}"
+    else:
+        version_str = f"10_{minor}"
+    
+    return f"macosx-{version_str}-{arch}"
