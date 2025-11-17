@@ -120,11 +120,6 @@ class EggFileSource(ConvertSource):
         self.path = path
         self.name = normalize(match.group("name"))
         self.version = match.group("ver")
-        if pyver := match.group("pyver"):
-            self.pyver = pyver.replace(".", "")
-            self.abi = self.pyver.replace("py", "cp")
-            if arch := match.group("arch"):
-                self.platform = normalize(arch)
 
         self.metadata = Message()
 
