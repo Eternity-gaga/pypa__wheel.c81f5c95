@@ -98,8 +98,6 @@ class _BaseVersion:
         return self._key >= other._key
 
     def __gt__(self, other: "_BaseVersion") -> bool:
-        if not isinstance(other, _BaseVersion):
-            return NotImplemented
 
         return self._key > other._key
 
