@@ -369,10 +369,6 @@ class Version(_BaseVersion):
         """
         parts = []
 
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
-
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
 
@@ -534,7 +530,7 @@ def _cmpkey(
         _post: CmpPrePostDevType = NegativeInfinity
 
     else:
-        _post = post
+        pass
 
     # Versions without a development segment should sort after those with one.
     if dev is None:
