@@ -92,6 +92,10 @@ class BaseSpecifier(metaclass=abc.ABCMeta):
         Takes an iterable of items and filters them so that only items which
         are contained within this specifier are allowed in it.
         """
+        for item in iterable:
+            if self.contains(item):
+                if prereleases or self._is_prerelease(item):
+                    yield item
 
 
 class Specifier(BaseSpecifier):
